@@ -1,36 +1,43 @@
-This is a [Next.js](https://nextjs.org) project bootstrapped with [`create-next-app`](https://nextjs.org/docs/app/api-reference/cli/create-next-app).
+# Connect It 
 
-## Getting Started
+Plataforma empresarial diseñada para la gestión integral de talento, publicación de vacantes, seguimiento de candidatos (ATS) y administración de campañas publicitarias de empleo.
 
-First, run the development server:
+## Tecnologías Utilizadas
+* **Framework:** Next.js 14+ (App Router)
+* **Librería UI:** React
+* **Estilos:** Tailwind CSS
+* **Iconografía:** Lucide React
+* **Autenticación (Mock):** LocalStorage
 
-```bash
+## Arquitectura del Proyecto
+El proyecto utiliza Grupos de Rutas de Next.js para separar el entorno público del entorno privado sin afectar las URLs:
+
+* `/login` - Layout independiente. Pantalla de acceso corporativo con validación de campos.
+* `/(dashboard)` - Layout protegido que contiene el `Sidebar` global.
+  * `/` (Panel General) - Métricas resumidas y accesos rápidos.
+  * `/mensajes` - Bandeja de entrada simulada para chatear con candidatos.
+  * `/vacantes` - Tabla de gestión de vacantes con filtros y estados (Activa, Pausada, Borrador).
+  * `/vacantes/[id]` - Vista detallada (Pipeline) de los candidatos postulados a una vacante específica.
+  * `/campanas` - Centro de publicidad para simular el impulso económico de las vacantes y ver métricas (CTR, CPA).
+
+## Características Principales
+1. **Seguridad y Rutas Protegidas:** Sistema de redirección automática. Si no hay sesión activa, el usuario es enviado a `/login`.
+2. **Perfil Dinámico:** Menú lateral con ventana emergente (Modal) multipestaña para gestionar datos personales, corporativos, equipo, facturación y configuración.
+3. **Gestión de Estados React:** Uso intensivo de `useState` para simular cambios de estado en vacantes, aperturas de modales y flujos de navegación sin necesidad de un backend activo en esta fase.
+
+## Instrucciones de Instalación para el Grupo
+Para correr este proyecto en tu entorno local, sigue estos pasos:
+
+1. **Clonar el repositorio:**
+   ```bash
+   git clone [URL_DEL_REPOSITORIO]
+
+## Instalar las dependencias:
+Abre la terminal en la carpeta del proyecto y ejecuta:
+npm install
+
+## Ejecutar el servidor de desarrollo:
 npm run dev
-# or
-yarn dev
-# or
-pnpm dev
-# or
-bun dev
-```
 
-Open [http://localhost:3000](http://localhost:3000) with your browser to see the result.
-
-You can start editing the page by modifying `app/page.tsx`. The page auto-updates as you edit the file.
-
-This project uses [`next/font`](https://nextjs.org/docs/app/building-your-application/optimizing/fonts) to automatically optimize and load [Geist](https://vercel.com/font), a new font family for Vercel.
-
-## Learn More
-
-To learn more about Next.js, take a look at the following resources:
-
-- [Next.js Documentation](https://nextjs.org/docs) - learn about Next.js features and API.
-- [Learn Next.js](https://nextjs.org/learn) - an interactive Next.js tutorial.
-
-You can check out [the Next.js GitHub repository](https://github.com/vercel/next.js) - your feedback and contributions are welcome!
-
-## Deploy on Vercel
-
-The easiest way to deploy your Next.js app is to use the [Vercel Platform](https://vercel.com/new?utm_medium=default-template&filter=next.js&utm_source=create-next-app&utm_campaign=create-next-app-readme) from the creators of Next.js.
-
-Check out our [Next.js deployment documentation](https://nextjs.org/docs/app/building-your-application/deploying) for more details.
+## Abrir en el navegador:
+Visita http://localhost:3000. Serás redirigido al Login. (Usa cualquier correo con formato válido y una contraseña de más de 6 caracteres para entrar).
