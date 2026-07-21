@@ -5,7 +5,7 @@ import { useEffect, useState } from "react";
 
 import { StatCard } from "@/components/dashboard/StatCard";
 import { DashboardLayout } from "@/components/layout/DashboardLayout";
-import { apiGet } from "@/lib/api";
+import { apiGet, apiPost } from "@/lib/api";
 
 type Application = {
   id: string;
@@ -51,6 +51,8 @@ export default function PostulacionesPage() {
   const [applications, setApplications] = useState<Application[]>([]);
   const [isLoading, setIsLoading] = useState(true);
   const [errorMessage, setErrorMessage] = useState("");
+  const [successMessage, setSuccessMessage] = useState("");
+  const [contactingId, setContactingId] = useState<string | null>(null);
 
   async function loadApplications() {
     try {
@@ -65,6 +67,34 @@ export default function PostulacionesPage() {
       );
     } finally {
       setIsLoading(false);
+    }
+  }
+
+  async function handleContact(application: Application) {
+    try {
+      setContactingId(application.id);
+      setSuccessMessage("");
+      setErrorMessage("");
+
+      const firstName = application.profile_snapshot?.first_name ?? "Hola";
+      const publicationTitle =
+        application.publication?.title ?? "la oportunidad a la que aplicaste";
+
+      const message = `Hola ${firstName}, gracias por aplicar a ${publicationTitle}. Nos gustaría conversar contigo sobre tu perfil.`;
+
+      await apiPost(`/applications/${application.id}/contact`, {
+        content: message,
+      });
+
+      setSuccessMessage("Mensaje enviado correctamente al estudiante.");
+
+      await loadApplications();
+    } catch (error) {
+      setErrorMessage(
+        "No se pudo contactar al estudiante. Revisa que Render tenga actualizado el endpoint /applications/{id}/contact."
+      );
+    } finally {
+      setContactingId(null);
     }
   }
 
@@ -130,6 +160,12 @@ export default function PostulacionesPage() {
           detail="Programadas"
         />
       </section>
+
+      {successMessage && (
+        <div className="mb-6 rounded-2xl border border-emerald-500/20 bg-emerald-500/10 p-5">
+          <p className="font-bold text-emerald-300">{successMessage}</p>
+        </div>
+      )}
 
       {isLoading && (
         <div className="rounded-2xl border border-white/10 bg-white/[0.03] p-8 text-center">
@@ -228,8 +264,17 @@ export default function PostulacionesPage() {
                       Mover etapa
                     </button>
 
-                    <button className="rounded-xl border border-white/10 px-4 py-3 text-sm font-bold text-slate-300 transition hover:bg-white/10">
-                      Contactar
+                    <button
+                      type="button"
+                      onClick={() => handleContact(application)}
+                      disabled={contactingId === application.id}
+                      className="rounded-xl border border-white/10 px-4 py-3 text-sm font-bold text-slate-300 transition hover:bg-white/10 disabled:cursor-not-allowed disabled:opacity-60"
+                    >
+                      {contactingId === application.id
+                        ? "Enviando..."
+                        : application.status === "contacted"
+                          ? "Contactar de nuevo"
+                          : "Contactar"}
                     </button>
                   </div>
                 </div>
