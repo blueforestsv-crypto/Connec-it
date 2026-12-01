@@ -2,9 +2,9 @@
 
 import Link from "next/link";
 import { useRouter } from "next/navigation";
-import { useState } from "react";
+import { useEffect, useState } from "react";
 
-import { loginCompany } from "@/lib/api";
+import { loginCompany, saveSession, wakeUpApi } from "@/lib/api";
 
 export default function LoginPage() {
   const router = useRouter();
@@ -17,6 +17,11 @@ export default function LoginPage() {
   const [isLoading, setIsLoading] = useState(false);
   const [errorMessage, setErrorMessage] = useState("");
 
+  // Despierta la API mientras el usuario escribe sus credenciales.
+  useEffect(() => {
+    wakeUpApi();
+  }, []);
+
   async function handleLogin() {
     try {
       setIsLoading(true);
@@ -24,8 +29,7 @@ export default function LoginPage() {
 
       const data = await loginCompany(email, password);
 
-      localStorage.setItem("connect_it_access_token", data.access_token);
-      localStorage.setItem("connect_it_refresh_token", data.refresh_token);
+      saveSession(data.access_token, data.refresh_token);
 
       router.push("/dashboard");
     } catch (error) {

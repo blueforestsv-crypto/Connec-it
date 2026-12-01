@@ -1,7 +1,7 @@
 "use client";
 
 import Link from "next/link";
-import { useEffect, useMemo, useState } from "react";
+import { useEffect, useMemo, useRef, useState } from "react";
 
 import { DashboardLayout } from "@/components/layout/DashboardLayout";
 import { apiGet, apiPatch, apiPost } from "@/lib/api";
@@ -31,6 +31,10 @@ type Conversation = {
   last_message: Message | null;
   unread_count: number;
 };
+
+// El panel no muestra fotos de perfil: se piden sin imágenes base64
+// para que las respuestas sean mucho más livianas.
+const LITE = "include_images=false";
 
 function getFullName(user: ChatUser | null | undefined) {
   if (!user) return "Sin nombre";
@@ -110,24 +114,51 @@ export default function MensajesPage() {
     );
   }, [conversations, selectedContactId]);
 
+  // Contacto cuya conversación está abierta; evita que una respuesta lenta
+  // de otra conversación sobrescriba la actual.
+  const activeContactIdRef = useRef<string | null>(null);
+
   async function loadConversations() {
     try {
       setIsLoadingConversations(true);
       setErrorMessage("");
 
-      const data = await apiGet<Conversation[]>("/chats/conversations");
+      const data = await apiGet<Conversation[]>(`/chats/conversations?${LITE}`);
 
       setConversations(data);
 
-      if (!selectedContactId && data.length > 0) {
+      if (!activeContactIdRef.current && data.length > 0) {
         setSelectedContactId(data[0].contact.id);
       }
     } catch (error) {
+      console.error(error);
       setErrorMessage(
-        "No se pudieron cargar las conversaciones. Revisa que el backend esté encendido y actualizado."
+        error instanceof Error
+          ? error.message
+          : "No se pudieron cargar las conversaciones."
       );
     } finally {
       setIsLoadingConversations(false);
+    }
+  }
+
+  function markConversationAsReadLocally(contactId: string) {
+    setConversations((previous) =>
+      previous.map((conversation) =>
+        conversation.contact.id === contactId
+          ? { ...conversation, unread_count: 0 }
+          : conversation
+      )
+    );
+  }
+
+  async function markAsRead(contactId: string) {
+    try {
+      await apiPatch(`/chats/${contactId}/read`, {});
+      markConversationAsReadLocally(contactId);
+    } catch (error) {
+      // No bloquea la vista de mensajes si falla.
+      console.error(error);
     }
   }
 
@@ -136,28 +167,50 @@ export default function MensajesPage() {
       setIsLoadingMessages(true);
       setErrorMessage("");
 
-      const data = await apiGet<Message[]>(`/chats/${contactId}/messages`);
+      const data = await apiGet<Message[]>(
+        `/chats/${contactId}/messages?${LITE}`
+      );
+
+      if (activeContactIdRef.current !== contactId) return;
 
       setMessages(data);
 
-      await apiPatch(`/chats/${contactId}/read`, {});
-      await loadConversations();
+      const hasUnread = conversations.some(
+        (conversation) =>
+          conversation.contact.id === contactId && conversation.unread_count > 0
+      );
+
+      if (hasUnread) {
+        await markAsRead(contactId);
+      }
     } catch (error) {
+      if (activeContactIdRef.current !== contactId) return;
+
+      console.error(error);
       setErrorMessage(
-        "No se pudieron cargar los mensajes de esta conversación."
+        error instanceof Error && error.message.includes("servidor")
+          ? error.message
+          : "No se pudieron cargar los mensajes de esta conversación."
       );
     } finally {
-      setIsLoadingMessages(false);
+      if (activeContactIdRef.current === contactId) {
+        setIsLoadingMessages(false);
+      }
     }
   }
 
-  async function handleSelectConversation(contactId: string) {
+  function handleSelectConversation(contactId: string) {
+    if (contactId === selectedContactId) return;
+
+    // La carga de mensajes la dispara el useEffect de selectedContactId.
+    setMessages([]);
     setSelectedContactId(contactId);
-    await loadMessages(contactId);
   }
 
   async function handleSendMessage() {
     if (!selectedConversation || !newMessage.trim() || isSending) return;
+
+    const contactId = selectedConversation.contact.id;
 
     try {
       setIsSending(true);
@@ -166,8 +219,8 @@ export default function MensajesPage() {
 
       const cleanMessage = newMessage.trim();
 
-      await apiPost<Message>(
-        `/chats/${selectedConversation.contact.id}/messages`,
+      const createdMessage = await apiPost<Message>(
+        `/chats/${contactId}/messages?${LITE}`,
         {
           content: cleanMessage,
         }
@@ -176,10 +229,28 @@ export default function MensajesPage() {
       setNewMessage("");
       setSuccessMessage("Mensaje enviado correctamente.");
 
-      await loadMessages(selectedConversation.contact.id);
+      // Se agrega localmente en lugar de recargar mensajes y conversaciones.
+      if (activeContactIdRef.current === contactId) {
+        setMessages((previous) => [...previous, createdMessage]);
+      }
+
+      setConversations((previous) => {
+        const updated = previous.map((conversation) =>
+          conversation.contact.id === contactId
+            ? { ...conversation, last_message: createdMessage }
+            : conversation
+        );
+        const current = updated.find((c) => c.contact.id === contactId);
+        return current
+          ? [current, ...updated.filter((c) => c.contact.id !== contactId)]
+          : updated;
+      });
     } catch (error) {
+      console.error(error);
       setErrorMessage(
-        "No se pudo enviar el mensaje. Revisa que la conversación ya haya sido iniciada desde una postulación."
+        error instanceof Error && error.message.includes("servidor")
+          ? error.message
+          : "No se pudo enviar el mensaje. Revisa que la conversación ya haya sido iniciada desde una postulación."
       );
     } finally {
       setIsSending(false);
@@ -191,6 +262,8 @@ export default function MensajesPage() {
   }, []);
 
   useEffect(() => {
+    activeContactIdRef.current = selectedContactId;
+
     if (selectedContactId) {
       loadMessages(selectedContactId);
     }
@@ -526,8 +599,7 @@ export default function MensajesPage() {
                 type="button"
                 onClick={() => {
                   if (selectedContactId) {
-                    apiPatch(`/chats/${selectedContactId}/read`, {});
-                    loadConversations();
+                    markAsRead(selectedContactId);
                   }
                 }}
                 className="w-full rounded-xl border border-white/10 px-4 py-3 text-sm font-bold text-slate-300 transition hover:bg-white/10"
