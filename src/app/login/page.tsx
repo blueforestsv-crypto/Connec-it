@@ -50,7 +50,7 @@ export default function LoginPage() {
       footer={
         <>
           ¿Tu empresa aún no tiene cuenta?{" "}
-          <Link href="/registro" className="font-semibold text-emerald-400 hover:underline">
+          <Link href="/registro" className="font-semibold text-brand hover:underline">
             Créala aquí
           </Link>
         </>
@@ -81,18 +81,18 @@ export default function LoginPage() {
             type="button"
             aria-label={showPassword ? "Ocultar contraseña" : "Mostrar contraseña"}
             onClick={() => setShowPassword((v) => !v)}
-            className="absolute bottom-2.5 right-3 text-slate-500 hover:text-slate-300"
+            className="absolute bottom-2.5 right-3 text-subtle hover:text-ink"
           >
-            {showPassword ? <EyeOff className="h-5 w-5" /> : <Eye className="h-5 w-5" />}
+            {showPassword ? <EyeOff className="h-4 w-4" /> : <Eye className="h-4 w-4" />}
           </button>
         </div>
 
         {errorMessage && <ErrorBox message={errorMessage} />}
 
-        <Button type="submit" className="w-full py-3" loading={isLoading}>
+        <Button type="submit" className="h-10 w-full" loading={isLoading}>
           <LogIn className="h-4 w-4" /> Entrar al panel
         </Button>
-        <p className="text-center text-xs text-slate-500">
+        <p className="text-center text-xs text-subtle">
           ¿Olvidaste tu contraseña? Recupérala desde la app Connect Do.
         </p>
       </form>

@@ -1,31 +1,58 @@
 @import "tailwindcss";
 
-:root {
-  --background: #020617;
-  --foreground: #f1f5f9;
+/*
+ * Connect It — sistema visual.
+ * Claro y sobrio (herramienta de trabajo de RRHH). Azul y verde del logo.
+ * Úsense SIEMPRE estos nombres (bg-surface, text-muted, border-line…),
+ * nunca colores sueltos, para que todo combine.
+ */
+@theme {
+  --color-canvas: #f6f5f1; /* fondo de la página */
+  --color-surface: #ffffff; /* tarjetas, tablas */
+  --color-sunken: #efede7; /* zonas hundidas: filtros, columnas */
+  --color-ink: #17181c; /* texto principal */
+  --color-muted: #64676e; /* texto secundario */
+  --color-subtle: #9a9ca2; /* ayudas, fechas */
+  --color-line: #e5e2db; /* bordes */
+  --color-line-strong: #d3cfc6;
+
+  --color-brand: #2453d9; /* azul del logo: acciones */
+  --color-brand-hover: #1c43b5;
+  --color-brand-soft: #eaf0fd;
+  --color-go: #15803d; /* verde del logo: positivo */
+  --color-go-soft: #e6f4ea;
+  --color-warn: #a16207;
+  --color-warn-soft: #fdf3dc;
+  --color-danger: #b42318;
+  --color-danger-soft: #fdecea;
+
+  --font-sans: var(--font-geist-sans), system-ui, sans-serif;
+  --font-display: var(--font-serif), Georgia, serif;
+  --font-mono: var(--font-geist-mono), ui-monospace, monospace;
 }
 
-@theme inline {
-  --color-background: var(--background);
-  --color-foreground: var(--foreground);
-  --font-sans: var(--font-geist-sans);
-  --font-mono: var(--font-geist-mono);
+html {
+  background: var(--color-canvas);
 }
 
 body {
-  background: var(--background);
-  color: var(--foreground);
-  font-family: var(--font-geist-sans), system-ui, sans-serif;
+  background: var(--color-canvas);
+  color: var(--color-ink);
+  font-family: var(--font-sans);
+  font-feature-settings: "ss01", "cv11";
 }
 
-/* Los selects heredan el fondo oscuro en sus opciones. */
-select option {
-  background: #0f172a;
-  color: #f1f5f9;
+::selection {
+  background: var(--color-brand-soft);
 }
 
 /* Barras de desplazamiento discretas. */
 * {
   scrollbar-width: thin;
-  scrollbar-color: rgba(148, 163, 184, 0.25) transparent;
+  scrollbar-color: var(--color-line-strong) transparent;
+}
+
+/* Cifras alineadas en tablas y contadores. */
+.tabular {
+  font-variant-numeric: tabular-nums;
 }

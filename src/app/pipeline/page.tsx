@@ -2,7 +2,6 @@
 
 import Link from "next/link";
 import { useMemo, useState } from "react";
-import { GripVertical } from "lucide-react";
 
 import { StatusSelect, updateStatus } from "@/components/applicants";
 import { DashboardLayout } from "@/components/layout/DashboardLayout";
@@ -15,7 +14,13 @@ import {
   cx,
 } from "@/components/ui";
 import { apiGet } from "@/lib/api";
-import { STATUS_LABELS, STATUS_ORDER, fullName, timeAgo } from "@/lib/format";
+import {
+  STATUS_LABELS,
+  STATUS_ORDER,
+  STATUS_STYLES,
+  fullName,
+  timeAgo,
+} from "@/lib/format";
 import type { Application, ApplicationStatus } from "@/lib/types";
 import { useResource } from "@/lib/useResource";
 
@@ -26,15 +31,6 @@ export default function PipelinePage() {
     </DashboardLayout>
   );
 }
-
-const COLUMN_ACCENT: Record<ApplicationStatus, string> = {
-  new: "border-t-sky-400",
-  reviewed: "border-t-violet-400",
-  contacted: "border-t-amber-400",
-  interview: "border-t-emerald-400",
-  selected: "border-t-green-400",
-  rejected: "border-t-rose-400",
-};
 
 function Pipeline() {
   const {
@@ -76,12 +72,11 @@ function Pipeline() {
   return (
     <>
       <PageHeader
-        eyebrow="Pipeline RRHH"
-        title="Proceso de selección"
-        description="Arrastra a cada persona a la siguiente etapa. El cambio se guarda al soltar."
+        title="Pipeline"
+        description="Arrastra a cada persona a su siguiente etapa; el cambio se guarda al soltarla."
         actions={
-          <div className="w-64">
-            <Select value={offer} onChange={(e) => setOffer(e.target.value)}>
+          <div className="w-60">
+            <Select value={offer} onChange={(e) => setOffer(e.target.value)} aria-label="Vacante">
               <option value="">Todas las vacantes</option>
               {offers.map(([id, title]) => (
                 <option key={id} value={id}>
@@ -100,14 +95,10 @@ function Pipeline() {
       )}
 
       {!applications ? (
-        <div className="grid gap-4 md:grid-cols-3 xl:grid-cols-6">
-          {STATUS_ORDER.map((s) => (
-            <Skeleton key={s} className="h-80" />
-          ))}
-        </div>
+        <Skeleton className="h-96" />
       ) : (
-        <div className="-mx-4 overflow-x-auto px-4 pb-4">
-          <div className="grid auto-cols-[260px] grid-flow-col gap-3">
+        <div className="-mx-4 overflow-x-auto px-4 pb-4 sm:-mx-8 sm:px-8 lg:-mx-10 lg:px-10">
+          <div className="grid auto-cols-[248px] grid-flow-col gap-3">
             {STATUS_ORDER.map((status) => {
               const cards = visible.filter((a) => a.status === status);
               return (
@@ -126,18 +117,16 @@ function Pipeline() {
                     if (id) move(id, status);
                   }}
                   className={cx(
-                    "flex min-h-[420px] flex-col rounded-2xl border border-t-4 border-white/10 bg-white/[0.02] p-3 transition",
-                    COLUMN_ACCENT[status],
-                    over === status && "bg-emerald-500/[0.06] ring-2 ring-emerald-500/40"
+                    "flex min-h-[460px] flex-col rounded-lg bg-sunken/70 p-2 transition-colors",
+                    over === status && "bg-brand-soft ring-1 ring-brand/30"
                   )}
                 >
-                  <header className="mb-3 flex items-center justify-between px-1">
-                    <h2 className="text-sm font-semibold">{STATUS_LABELS[status]}</h2>
-                    <span className="rounded-full bg-white/10 px-2 py-0.5 text-xs tabular-nums text-slate-400">
-                      {cards.length}
-                    </span>
+                  <header className="flex items-center gap-2 px-2 pb-2 pt-1">
+                    <span className={cx("h-2 w-2 rounded-full", STATUS_STYLES[status].dot)} />
+                    <h2 className="text-[13px] font-semibold">{STATUS_LABELS[status]}</h2>
+                    <span className="tabular ml-auto text-[12px] text-subtle">{cards.length}</span>
                   </header>
-                  <div className="flex flex-1 flex-col gap-2">
+                  <div className="flex flex-1 flex-col gap-1.5">
                     {cards.map((application) => {
                       const name = fullName(application.student);
                       return (
@@ -154,34 +143,31 @@ function Pipeline() {
                             setOver(null);
                           }}
                           className={cx(
-                            "group cursor-grab rounded-xl border border-white/10 bg-slate-900/80 p-3 transition hover:border-white/25 active:cursor-grabbing",
+                            "cursor-grab rounded-md border border-line bg-surface p-2.5 shadow-[0_1px_2px_rgba(0,0,0,0.04)] transition hover:border-line-strong active:cursor-grabbing",
                             dragging === application.id && "opacity-40"
                           )}
                         >
-                          <div className="flex items-start gap-2">
+                          <div className="flex items-center gap-2">
                             <Avatar
                               name={name}
                               photo={application.student?.profile_image_base64}
-                              size={32}
+                              size={26}
                             />
-                            <div className="min-w-0 flex-1">
-                              <Link
-                                href={`/candidatos/${application.student_id}`}
-                                className="block truncate text-sm font-medium hover:underline"
-                              >
-                                {name}
-                              </Link>
-                              <p className="truncate text-xs text-slate-500">
-                                {application.publication?.title}
-                              </p>
-                            </div>
-                            <GripVertical className="h-4 w-4 shrink-0 text-slate-600 group-hover:text-slate-400" />
+                            <Link
+                              href={`/candidatos/${application.student_id}`}
+                              className="truncate text-[13px] font-medium hover:underline"
+                            >
+                              {name}
+                            </Link>
                           </div>
-                          <div className="mt-3 flex items-center justify-between gap-2">
-                            <span className="whitespace-nowrap text-[11px] text-slate-500">
+                          <p className="mt-1.5 truncate text-[12px] text-muted">
+                            {application.publication?.title}
+                          </p>
+                          <div className="mt-2 flex items-center justify-between gap-2">
+                            <span className="whitespace-nowrap text-[11px] text-subtle">
                               {timeAgo(application.created_at)}
                             </span>
-                            {/* También sin arrastrar (pantallas táctiles). */}
+                            {/* Para mover sin arrastrar (pantallas táctiles). */}
                             <StatusSelect
                               value={application.status}
                               onChange={(next) => move(application.id, next)}
@@ -191,7 +177,7 @@ function Pipeline() {
                       );
                     })}
                     {cards.length === 0 && (
-                      <p className="flex flex-1 items-center justify-center rounded-xl border border-dashed border-white/10 p-4 text-center text-xs text-slate-600">
+                      <p className="flex flex-1 items-center justify-center rounded-md border border-dashed border-line-strong text-[12px] text-subtle">
                         Suelta aquí
                       </p>
                     )}

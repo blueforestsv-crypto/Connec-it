@@ -1,10 +1,10 @@
 "use client";
 
 import Link from "next/link";
-import { useState } from "react";
+import { Fragment, useState } from "react";
 import { FileText, MessageSquare, X } from "lucide-react";
 
-import { Avatar, Button, Card, Pill, Textarea, cx } from "@/components/ui";
+import { Avatar, Button, Table, Td, Textarea, Th, cx } from "@/components/ui";
 import { apiPatch, apiPost, apiUrl } from "@/lib/api";
 import { STATUS_LABELS, STATUS_ORDER, STATUS_STYLES, fullName, timeAgo } from "@/lib/format";
 import type { Application, ApplicationStatus } from "@/lib/types";
@@ -23,6 +23,7 @@ export async function openCv(userId: string) {
   }
 }
 
+/** Etapa como insignia que se puede cambiar. */
 export function StatusSelect({
   value,
   onChange,
@@ -37,9 +38,10 @@ export function StatusSelect({
       value={value}
       disabled={disabled}
       onChange={(e) => onChange(e.target.value as ApplicationStatus)}
+      aria-label="Etapa"
       className={cx(
-        "cursor-pointer rounded-full px-3 py-1 text-xs font-semibold ring-1 outline-none",
-        STATUS_STYLES[value]
+        "cursor-pointer rounded-full border-0 py-0.5 pl-2.5 pr-6 text-[12px] font-medium outline-none focus:ring-2 focus:ring-brand/20",
+        STATUS_STYLES[value].badge
       )}
     >
       {STATUS_ORDER.map((status) => (
@@ -60,6 +62,13 @@ export async function updateStatus(
   return { ...application, status };
 }
 
+function studyLine(application: Application) {
+  const snapshot = application.profile_snapshot ?? {};
+  return [snapshot.career, snapshot.university]
+    .filter((v): v is string => typeof v === "string" && v.length > 0)
+    .join(" · ");
+}
+
 export function ApplicantList({
   applications,
   onChange,
@@ -70,6 +79,7 @@ export function ApplicantList({
   showOffer?: boolean;
 }) {
   const [contacting, setContacting] = useState<Application | null>(null);
+  const [expanded, setExpanded] = useState<string | null>(null);
   const [busy, setBusy] = useState<string | null>(null);
   const [error, setError] = useState("");
 
@@ -79,27 +89,116 @@ export function ApplicantList({
       setError("");
       onChange(await updateStatus(application, status));
     } catch (e) {
-      setError(e instanceof Error ? e.message : "No se pudo cambiar el estado.");
+      setError(e instanceof Error ? e.message : "No se pudo cambiar la etapa.");
     } finally {
       setBusy(null);
     }
   }
 
+  const columns = showOffer ? 5 : 4;
+
   return (
     <>
-      {error && <p className="mb-3 text-sm text-rose-300">{error}</p>}
-      <div className="grid gap-3">
-        {applications.map((application) => (
-          <ApplicantCard
-            key={application.id}
-            application={application}
-            showOffer={showOffer}
-            busy={busy === application.id}
-            onStatus={(status) => changeStatus(application, status)}
-            onContact={() => setContacting(application)}
-          />
-        ))}
-      </div>
+      {error && <p className="mb-3 text-[13px] text-danger">{error}</p>}
+      <Table>
+        <thead>
+          <tr>
+            <Th>Candidato</Th>
+            {showOffer && <Th>Vacante</Th>}
+            <Th>Etapa</Th>
+            <Th>Fecha</Th>
+            <Th className="text-right" />
+          </tr>
+        </thead>
+        <tbody>
+          {applications.map((application) => {
+            const name = fullName(application.student);
+            const study = studyLine(application);
+            const open = expanded === application.id;
+            return (
+              <Fragment key={application.id}>
+                <tr className="group hover:bg-canvas/70">
+                  <Td>
+                    <div className="flex items-center gap-3">
+                      <Avatar name={name} photo={application.student?.profile_image_base64} />
+                      <div className="min-w-0">
+                        <Link
+                          href={`/candidatos/${application.student_id}`}
+                          className="font-medium hover:underline"
+                        >
+                          {name}
+                        </Link>
+                        <p className="truncate text-[12px] text-subtle">
+                          {study || "Estudiante"}
+                          {application.cover_message && (
+                            <button
+                              onClick={() => setExpanded(open ? null : application.id)}
+                              className="ml-2 text-brand hover:underline"
+                            >
+                              {open ? "Ocultar carta" : "Ver carta"}
+                            </button>
+                          )}
+                        </p>
+                      </div>
+                    </div>
+                  </Td>
+                  {showOffer && (
+                    <Td className="max-w-[200px]">
+                      <Link
+                        href={`/vacantes/${application.publication_id}`}
+                        className="block truncate text-muted hover:text-ink hover:underline"
+                      >
+                        {application.publication?.title}
+                      </Link>
+                    </Td>
+                  )}
+                  <Td>
+                    <StatusSelect
+                      value={application.status}
+                      onChange={(status) => changeStatus(application, status)}
+                      disabled={busy === application.id}
+                    />
+                  </Td>
+                  <Td className="whitespace-nowrap text-[13px] text-muted">
+                    {timeAgo(application.created_at)}
+                  </Td>
+                  <Td>
+                    <div className="flex justify-end gap-1.5">
+                      {application.cv_url && (
+                        <Button
+                          size="sm"
+                          variant="secondary"
+                          title="Ver CV"
+                          onClick={() => openCv(application.student_id)}
+                        >
+                          <FileText className="h-3.5 w-3.5" /> CV
+                        </Button>
+                      )}
+                      <Button
+                        size="sm"
+                        variant="secondary"
+                        onClick={() => setContacting(application)}
+                      >
+                        <MessageSquare className="h-3.5 w-3.5" /> Escribir
+                      </Button>
+                    </div>
+                  </Td>
+                </tr>
+                {open && (
+                  <tr>
+                    <td colSpan={columns} className="border-b border-line bg-canvas/70 px-4 py-4">
+                      <p className="max-w-3xl whitespace-pre-line pl-12 text-[14px] leading-6 text-muted">
+                        <span className="font-display text-[18px] text-ink">“</span>
+                        {application.cover_message}
+                      </p>
+                    </td>
+                  </tr>
+                )}
+              </Fragment>
+            );
+          })}
+        </tbody>
+      </Table>
       {contacting && (
         <ContactDialog
           application={contacting}
@@ -111,82 +210,6 @@ export function ApplicantList({
         />
       )}
     </>
-  );
-}
-
-function ApplicantCard({
-  application,
-  showOffer,
-  busy,
-  onStatus,
-  onContact,
-}: {
-  application: Application;
-  showOffer: boolean;
-  busy: boolean;
-  onStatus: (status: ApplicationStatus) => void;
-  onContact: () => void;
-}) {
-  const [expanded, setExpanded] = useState(false);
-  const name = fullName(application.student);
-  const snapshot = application.profile_snapshot ?? {};
-  const career = typeof snapshot.career === "string" ? snapshot.career : null;
-  const university = typeof snapshot.university === "string" ? snapshot.university : null;
-
-  return (
-    <Card className="transition hover:border-white/20">
-      <div className="flex flex-col gap-4 md:flex-row md:items-center">
-        <Link
-          href={`/candidatos/${application.student_id}`}
-          className="flex min-w-0 flex-1 items-center gap-3"
-        >
-          <Avatar name={name} photo={application.student?.profile_image_base64} />
-          <div className="min-w-0">
-            <p className="truncate font-semibold hover:underline">{name}</p>
-            <p className="truncate text-sm text-slate-400">
-              {[career, university].filter(Boolean).join(" · ") || "Estudiante"}
-            </p>
-            <p className="mt-0.5 text-xs text-slate-500">
-              {showOffer && application.publication && (
-                <>
-                  {application.publication.title} ·{" "}
-                </>
-              )}
-              Se postuló {timeAgo(application.created_at)}
-            </p>
-          </div>
-        </Link>
-
-        <div className="flex flex-wrap items-center gap-2">
-          <StatusSelect value={application.status} onChange={onStatus} disabled={busy} />
-          {application.cv_url && (
-            <Button variant="secondary" onClick={() => openCv(application.student_id)}>
-              <FileText className="h-4 w-4" /> CV
-            </Button>
-          )}
-          <Button variant="secondary" onClick={onContact}>
-            <MessageSquare className="h-4 w-4" />
-            {application.status === "contacted" ? "Escribir de nuevo" : "Contactar"}
-          </Button>
-        </div>
-      </div>
-
-      {application.cover_message && (
-        <div className="mt-4 border-t border-white/5 pt-3">
-          <button
-            onClick={() => setExpanded((v) => !v)}
-            className="text-xs font-semibold text-emerald-400 hover:underline"
-          >
-            {expanded ? "Ocultar presentación" : "Ver mensaje de presentación"}
-          </button>
-          {expanded && (
-            <p className="mt-2 whitespace-pre-line text-sm leading-6 text-slate-300">
-              {application.cover_message}
-            </p>
-          )}
-        </div>
-      )}
-    </Card>
   );
 }
 
@@ -214,7 +237,7 @@ function ContactDialog({
       await apiPost(`/applications/${application.id}/contact`, {
         content: message.trim(),
       });
-      // El servidor la marca como "contactado" (si estaba antes en el proceso).
+      // El servidor la pasa a "contactado" solo si estaba en nueva o revisada.
       onSent({
         ...application,
         status: ["new", "reviewed"].includes(application.status)
@@ -229,31 +252,38 @@ function ContactDialog({
   }
 
   return (
-    <div className="fixed inset-0 z-50 flex items-end justify-center bg-black/60 p-4 sm:items-center">
-      <div className="w-full max-w-lg rounded-3xl border border-white/10 bg-slate-900 p-6 shadow-2xl">
-        <div className="flex items-start justify-between gap-4">
+    <div className="fixed inset-0 z-50 flex items-end justify-center bg-ink/30 p-4 sm:items-center">
+      <div className="w-full max-w-lg rounded-lg border border-line bg-surface shadow-2xl">
+        <div className="flex items-start justify-between gap-4 border-b border-line px-5 py-4">
           <div>
-            <h2 className="text-lg font-semibold">
+            <h2 className="font-display text-[24px] leading-tight">
               Escribir a {fullName(application.student)}
             </h2>
-            <p className="mt-1 text-sm text-slate-400">
-              Le llega como mensaje en su chat de Connect Do.
+            <p className="mt-0.5 text-[13px] text-muted">
+              Le llega a su chat de Connect Do.
             </p>
           </div>
-          <button onClick={onClose} className="rounded-lg p-1.5 text-slate-400 hover:bg-white/10">
-            <X className="h-5 w-5" />
+          <button
+            onClick={onClose}
+            aria-label="Cerrar"
+            className="rounded p-1 text-muted hover:bg-sunken"
+          >
+            <X className="h-4 w-4" />
           </button>
         </div>
-        <div className="mt-4">
+        <div className="px-5 py-4">
           <Textarea
             value={message}
             onChange={(e) => setMessage(e.target.value)}
             maxLength={2000}
-            rows={5}
+            rows={6}
           />
+          <p className="mt-2 text-[12px] text-subtle">
+            Consejo: incluye fecha, hora y modalidad si es para una entrevista.
+          </p>
+          {error && <p className="mt-2 text-[13px] text-danger">{error}</p>}
         </div>
-        {error && <p className="mt-2 text-sm text-rose-300">{error}</p>}
-        <div className="mt-5 flex justify-end gap-2">
+        <div className="flex justify-end gap-2 border-t border-line px-5 py-3">
           <Button variant="ghost" onClick={onClose}>
             Cancelar
           </Button>
@@ -261,10 +291,6 @@ function ContactDialog({
             Enviar mensaje
           </Button>
         </div>
-        <p className="mt-3 text-xs text-slate-500">
-          <Pill>Consejo</Pill> Sé claro con los siguientes pasos: fecha, hora y
-          modalidad de la entrevista.
-        </p>
       </div>
     </div>
   );

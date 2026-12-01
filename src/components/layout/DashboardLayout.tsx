@@ -34,10 +34,10 @@ export function DashboardLayout({ children }: { children: ReactNode }) {
 
   if (!me) {
     return (
-      <main className="flex min-h-screen items-center justify-center bg-slate-950 p-6 text-white">
+      <main className="flex min-h-screen items-center justify-center p-6">
         {error ? (
           <div className="max-w-md text-center">
-            <p className="font-semibold text-rose-300">{error}</p>
+            <p className="text-[14px] text-danger">{error}</p>
             <Button className="mt-4" variant="secondary" onClick={load}>
               Reintentar
             </Button>
@@ -55,9 +55,8 @@ export function DashboardLayout({ children }: { children: ReactNode }) {
 
   return (
     <Context.Provider value={{ me, reload: load }}>
-      <main className="min-h-screen bg-slate-950 text-white">
-        <div className="pointer-events-none fixed inset-0 bg-[radial-gradient(circle_at_top_right,rgba(16,185,129,0.08),transparent_40%)]" />
-        <div className="relative flex min-h-screen">
+      <main className="min-h-screen">
+        <div className="flex min-h-screen">
           <Sidebar
             companyName={me.first_name}
             verified={me.company_verified}
@@ -67,18 +66,18 @@ export function DashboardLayout({ children }: { children: ReactNode }) {
 
           <section className="min-w-0 flex-1">
             {/* Barra superior en celular */}
-            <div className="sticky top-0 z-20 flex items-center gap-3 border-b border-white/10 bg-slate-950/90 px-4 py-3 backdrop-blur lg:hidden">
+            <div className="sticky top-0 z-20 flex items-center gap-2 border-b border-line bg-canvas/95 px-3 py-2 backdrop-blur lg:hidden">
               <button
                 aria-label="Abrir menú"
                 onClick={() => setMenuOpen(true)}
-                className="rounded-lg p-2 text-slate-300 hover:bg-white/10"
+                className="rounded-md p-2 text-muted hover:bg-sunken"
               >
                 <Menu className="h-5 w-5" />
               </button>
-              <p className="font-bold">Connect It</p>
+              <p className="text-[15px] font-semibold">Connect It</p>
             </div>
 
-            <div className="mx-auto max-w-7xl p-4 sm:p-6 lg:p-10">{children}</div>
+            <div className="mx-auto max-w-6xl px-4 py-6 sm:px-8 lg:px-10 lg:py-10">{children}</div>
           </section>
         </div>
       </main>
@@ -109,15 +108,13 @@ function NotACompany({ me, onConverted }: { me: Me; onConverted: () => void }) {
   }
 
   return (
-    <main className="flex min-h-screen items-center justify-center bg-slate-950 p-6 text-white">
-      <div className="w-full max-w-md rounded-3xl border border-white/10 bg-white/[0.03] p-8">
-        <div className="mx-auto w-fit rounded-2xl bg-emerald-500/15 p-4 text-emerald-300">
-          <Building2 className="h-8 w-8" />
-        </div>
-        <h1 className="mt-5 text-center text-2xl font-bold">
+    <main className="flex min-h-screen items-center justify-center p-6">
+      <div className="w-full max-w-md rounded-lg border border-line bg-surface p-8">
+        <Building2 className="h-6 w-6 text-brand" strokeWidth={1.75} />
+        <h1 className="mt-4 font-display text-[30px] leading-tight">
           Connect It es para empresas
         </h1>
-        <p className="mt-2 text-center text-sm text-slate-400">
+        <p className="mt-2 text-[14px] leading-6 text-muted">
           {me.email} es una cuenta personal de Connect Do. Si representas a una
           empresa, conviértela aquí (también se puede volver a personal desde la
           app).
@@ -130,7 +127,7 @@ function NotACompany({ me, onConverted }: { me: Me; onConverted: () => void }) {
             value={name}
             onChange={(e) => setName(e.target.value)}
           />
-          {error && <p className="text-sm text-rose-300">{error}</p>}
+          {error && <p className="text-[13px] text-danger">{error}</p>}
           <Button
             className="w-full"
             loading={saving}

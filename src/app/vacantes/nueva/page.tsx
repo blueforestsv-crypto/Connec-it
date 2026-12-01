@@ -1,13 +1,13 @@
 "use client";
 
-import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { useState } from "react";
-import { ArrowLeft, MapPin, Monitor, Send } from "lucide-react";
+import type { ReactNode } from "react";
 
 import { DashboardLayout, useCompany } from "@/components/layout/DashboardLayout";
 import {
   Avatar,
+  BackLink,
   Button,
   Card,
   ErrorBox,
@@ -42,6 +42,26 @@ function composeDescription(parts: {
     parts.benefits.trim() && `Beneficios:\n${parts.benefits.trim()}`,
   ];
   return sections.filter(Boolean).join("\n\n");
+}
+
+function Section({
+  title,
+  hint,
+  children,
+}: {
+  title: string;
+  hint?: string;
+  children: ReactNode;
+}) {
+  return (
+    <section className="grid gap-4 border-b border-line px-6 py-6 last:border-0 md:grid-cols-[200px_1fr]">
+      <div>
+        <h2 className="text-[14px] font-semibold">{title}</h2>
+        {hint && <p className="mt-1 text-[13px] leading-5 text-muted">{hint}</p>}
+      </div>
+      <div className="space-y-4">{children}</div>
+    </section>
+  );
 }
 
 function NuevaVacante() {
@@ -86,132 +106,123 @@ function NuevaVacante() {
 
   return (
     <>
-      <Link
-        href="/vacantes"
-        className="mb-5 inline-flex items-center gap-2 text-sm text-slate-400 hover:text-white"
-      >
-        <ArrowLeft className="h-4 w-4" /> Vacantes
-      </Link>
-
       <PageHeader
-        eyebrow="Nueva vacante"
-        title="Publicar vacante"
+        back={<BackLink href="/vacantes">Vacantes</BackLink>}
+        title="Nueva vacante"
         description="Se publica en Empleos de Connect Do y avisa a quienes tengan alertas de empleo parecidas."
       />
 
-      <div className="grid gap-6 xl:grid-cols-[1fr_380px]">
-        <Card className="space-y-5">
-          <Input
-            label="Título del puesto"
-            hint={`${title.length}/120`}
-            maxLength={120}
-            placeholder="Ej.: Pasantía en desarrollo frontend"
-            value={title}
-            onChange={(e) => setTitle(e.target.value)}
-          />
-          <div className="grid gap-4 md:grid-cols-3">
-            <Select label="Tipo" value={type} onChange={(e) => setType(e.target.value)}>
-              {Object.entries(OFFER_TYPES).map(([value, label]) => (
-                <option key={value} value={value}>
-                  {label}
-                </option>
-              ))}
-            </Select>
-            <Select
-              label="Modalidad"
-              value={modality}
-              onChange={(e) => setModality(e.target.value)}
-            >
-              {Object.entries(MODALITIES).map(([value, label]) => (
-                <option key={value} value={value}>
-                  {label}
-                </option>
-              ))}
-            </Select>
+      <div className="grid gap-6 xl:grid-cols-[1fr_340px] [&>*]:min-w-0">
+        <Card>
+          <Section title="El puesto" hint="Lo primero que verán los estudiantes.">
             <Input
-              label="Ubicación"
-              placeholder="Ej.: San Salvador"
-              value={location}
-              onChange={(e) => setLocation(e.target.value)}
+              label="Título"
+              hint={`${title.length}/120`}
+              maxLength={120}
+              placeholder="Ej.: Pasantía en desarrollo frontend"
+              value={title}
+              onChange={(e) => setTitle(e.target.value)}
             />
-          </div>
-          <Textarea
-            label="Descripción"
-            hint="Mínimo 10 caracteres"
-            rows={5}
-            placeholder="¿Qué hará la persona? ¿Con qué equipo trabajará?"
-            value={description}
-            onChange={(e) => setDescription(e.target.value)}
-          />
-          <Textarea
-            label="Requisitos"
-            hint="Opcional"
-            rows={3}
-            placeholder="Ej.: Estudiante de 4.º año de Ingeniería en Sistemas"
-            value={requirements}
-            onChange={(e) => setRequirements(e.target.value)}
-          />
-          <div className="grid gap-4 md:grid-cols-2">
+            <div className="grid gap-4 sm:grid-cols-3">
+              <Select label="Tipo" value={type} onChange={(e) => setType(e.target.value)}>
+                {Object.entries(OFFER_TYPES).map(([value, label]) => (
+                  <option key={value} value={value}>
+                    {label}
+                  </option>
+                ))}
+              </Select>
+              <Select
+                label="Modalidad"
+                value={modality}
+                onChange={(e) => setModality(e.target.value)}
+              >
+                {Object.entries(MODALITIES).map(([value, label]) => (
+                  <option key={value} value={value}>
+                    {label}
+                  </option>
+                ))}
+              </Select>
+              <Input
+                label="Ubicación"
+                placeholder="San Salvador"
+                value={location}
+                onChange={(e) => setLocation(e.target.value)}
+              />
+            </div>
+          </Section>
+
+          <Section
+            title="Descripción"
+            hint="Qué hará la persona y con quién trabajará."
+          >
+            <Textarea
+              rows={6}
+              placeholder="Te sumarás al equipo de producto para…"
+              value={description}
+              onChange={(e) => setDescription(e.target.value)}
+            />
+          </Section>
+
+          <Section title="Detalles" hint="Opcionales; ayudan a recibir mejores postulaciones.">
+            <Textarea
+              label="Requisitos"
+              rows={3}
+              placeholder="Estudiante de 4.º año de Ingeniería en Sistemas"
+              value={requirements}
+              onChange={(e) => setRequirements(e.target.value)}
+            />
             <Textarea
               label="Habilidades deseadas"
-              hint="Opcional"
               rows={3}
-              placeholder="Ej.: React, Git, inglés intermedio"
+              placeholder="React, Git, inglés intermedio"
               value={skills}
               onChange={(e) => setSkills(e.target.value)}
             />
             <Textarea
               label="Beneficios"
-              hint="Opcional"
               rows={3}
-              placeholder="Ej.: Horario flexible, apoyo para tesis"
+              placeholder="Horario flexible, apoyo para tesis"
               value={benefits}
               onChange={(e) => setBenefits(e.target.value)}
             />
-          </div>
+          </Section>
 
-          {error && <ErrorBox message={error} />}
-
-          <div className="flex justify-end gap-2 border-t border-white/5 pt-5">
+          <div className="flex items-center justify-end gap-2 border-t border-line bg-canvas/60 px-6 py-4">
+            {error && <div className="mr-auto"><ErrorBox message={error} /></div>}
             <Button variant="ghost" onClick={() => router.push("/vacantes")}>
               Cancelar
             </Button>
             <Button loading={saving} disabled={!valid} onClick={publish}>
-              <Send className="h-4 w-4" /> Publicar vacante
+              Publicar vacante
             </Button>
           </div>
         </Card>
 
-        {/* Así se verá en Connect Do */}
-        <div className="xl:sticky xl:top-6 xl:h-fit">
-          <p className="mb-2 text-xs font-semibold uppercase tracking-wider text-slate-500">
-            Vista previa en Connect Do
-          </p>
-          <Card className="bg-white/[0.05]">
-            <div className="flex items-center gap-3">
-              <Avatar name={me.first_name} size={40} />
+        {/* Así se verá en el feed de Connect Do */}
+        <div className="xl:sticky xl:top-8 xl:h-fit">
+          <p className="mb-2 text-[13px] text-muted">Así se verá en Connect Do</p>
+          <Card className="p-4">
+            <div className="flex items-center gap-2.5">
+              <Avatar name={me.first_name} size={36} />
               <div>
-                <p className="text-sm font-semibold">{me.first_name}</p>
-                <p className="text-xs text-slate-500">ahora</p>
+                <p className="text-[14px] font-semibold leading-tight">{me.first_name}</p>
+                <p className="text-[12px] text-subtle">Ahora</p>
               </div>
             </div>
-            <div className="mt-4 flex flex-wrap gap-2">
-              <Pill tone="emerald">{OFFER_TYPES[type]}</Pill>
-              <Pill>
-                <Monitor className="h-3 w-3" /> {MODALITIES[modality]}
-              </Pill>
-              {location.trim() && (
-                <Pill>
-                  <MapPin className="h-3 w-3" /> {location.trim()}
-                </Pill>
-              )}
+            <div className="mt-3 flex flex-wrap gap-1.5">
+              <Pill tone="brand">{OFFER_TYPES[type]}</Pill>
+              <Pill>{MODALITIES[modality]}</Pill>
+              {location.trim() && <Pill>{location.trim()}</Pill>}
             </div>
-            <p className="mt-3 text-lg font-semibold">
-              {title.trim() || "Título de la vacante"}
+            <p className="mt-3 text-[16px] font-semibold leading-snug">
+              {title.trim() || <span className="text-subtle">Título de la vacante</span>}
             </p>
-            <p className="mt-2 line-clamp-[12] whitespace-pre-line text-sm leading-6 text-slate-300">
+            <p className="mt-1.5 line-clamp-[10] whitespace-pre-line text-[14px] leading-6 text-muted">
               {fullText || "La descripción aparecerá aquí."}
             </p>
+            <div className="mt-4 rounded-md bg-brand py-2 text-center text-[14px] font-medium text-white">
+              Postularme
+            </div>
           </Card>
         </div>
       </div>

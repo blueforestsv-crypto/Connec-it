@@ -1,30 +1,27 @@
 "use client";
 
 import Link from "next/link";
-import {
-  Briefcase,
-  Eye,
-  FilePlus2,
-  Sparkles,
-  UserPlus,
-  Users,
-} from "lucide-react";
+import { Plus } from "lucide-react";
 
 import { DashboardLayout } from "@/components/layout/DashboardLayout";
 import {
   ButtonLink,
   Card,
-  EmptyState,
   ErrorBox,
-  Notice,
   PageHeader,
-  Pill,
+  SectionTitle,
   Skeleton,
-  StatCard,
+  StatStrip,
   StatusBadge,
 } from "@/components/ui";
 import { apiGet } from "@/lib/api";
-import { OFFER_TYPES, STATUS_LABELS, STATUS_ORDER, timeAgo } from "@/lib/format";
+import {
+  OFFER_TYPES,
+  STATUS_LABELS,
+  STATUS_ORDER,
+  STATUS_STYLES,
+  timeAgo,
+} from "@/lib/format";
 import type { CompanyDashboard } from "@/lib/types";
 import { useResource } from "@/lib/useResource";
 
@@ -34,6 +31,15 @@ export default function DashboardPage() {
       <Dashboard />
     </DashboardLayout>
   );
+}
+
+function today() {
+  const text = new Date().toLocaleDateString("es-SV", {
+    weekday: "long",
+    day: "numeric",
+    month: "long",
+  });
+  return text.charAt(0).toUpperCase() + text.slice(1);
 }
 
 function Dashboard() {
@@ -46,114 +52,102 @@ function Dashboard() {
   if (!data) {
     return (
       <div className="space-y-6">
-        <Skeleton className="h-16 w-80" />
-        <div className="grid gap-4 sm:grid-cols-2 xl:grid-cols-4">
-          {[0, 1, 2, 3].map((i) => (
-            <Skeleton key={i} className="h-28" />
-          ))}
-        </div>
-        <Skeleton className="h-64" />
+        <Skeleton className="h-12 w-72" />
+        <Skeleton className="h-28" />
+        <Skeleton className="h-72" />
       </div>
     );
   }
 
   const { totals } = data;
-  const maxStatus = Math.max(1, ...STATUS_ORDER.map((s) => totals.by_status[s] ?? 0));
+  const toReview = totals.by_status.new ?? 0;
+  const open = data.offers.filter((o) => !o.is_closed);
+  const totalApplicants = Math.max(1, totals.applicants);
 
   return (
     <>
       <PageHeader
-        eyebrow="Panel"
-        title={`Hola, ${data.company_name}`}
-        description="Así va tu búsqueda de talento en Connect Do."
+        title="Resumen"
+        description={`${today()} · ${
+          toReview > 0
+            ? `Tienes ${toReview} ${toReview === 1 ? "postulación nueva" : "postulaciones nuevas"} por revisar.`
+            : "No hay postulaciones pendientes de revisar."
+        }`}
         actions={
           <ButtonLink href="/vacantes/nueva">
-            <FilePlus2 className="h-4 w-4" /> Publicar vacante
+            <Plus className="h-4 w-4" /> Nueva vacante
           </ButtonLink>
         }
       />
 
       {!data.company_verified && (
-        <div className="mb-6">
-          <Notice tone="amber">
-            Tu empresa aún no está verificada. Las empresas verificadas muestran
-            una insignia y generan más confianza.{" "}
-            <Link href="/empresa" className="font-semibold underline">
-              Pedir verificación
-            </Link>
-          </Notice>
-        </div>
+        <p className="mb-5 text-[13px] text-muted">
+          Tu empresa aún no está verificada.{" "}
+          <Link href="/empresa" className="font-medium text-brand hover:underline">
+            Completa el perfil y pide la verificación
+          </Link>{" "}
+          para mostrar la insignia azul.
+        </p>
       )}
 
-      <section className="grid gap-4 sm:grid-cols-2 xl:grid-cols-4">
-        <StatCard
-          label="Vacantes abiertas"
-          value={totals.open_offers}
-          hint={`${totals.closed_offers} cerradas`}
-          icon={<Briefcase className="h-5 w-5" />}
-        />
-        <StatCard
-          label="Postulantes"
-          value={totals.applicants}
-          hint="En todas tus vacantes"
-          icon={<Users className="h-5 w-5" />}
-          tone="sky"
-        />
-        <StatCard
-          label="Nuevos esta semana"
-          value={totals.new_last_7_days}
-          hint="Últimos 7 días"
-          icon={<UserPlus className="h-5 w-5" />}
-          tone="violet"
-        />
-        <StatCard
-          label="Vistas a tu perfil"
-          value={totals.profile_views_7_days}
-          hint="Últimos 7 días"
-          icon={<Eye className="h-5 w-5" />}
-          tone="amber"
-        />
-      </section>
+      <StatStrip
+        items={[
+          {
+            label: "Vacantes abiertas",
+            value: totals.open_offers,
+            hint: totals.closed_offers
+              ? `${totals.closed_offers} ${totals.closed_offers === 1 ? "cerrada" : "cerradas"}`
+              : undefined,
+          },
+          { label: "Postulantes", value: totals.applicants, hint: "En todas tus vacantes" },
+          { label: "Nuevos esta semana", value: totals.new_last_7_days },
+          { label: "Vistas a tu perfil", value: totals.profile_views_7_days, hint: "Últimos 7 días" },
+        ]}
+      />
 
-      <section className="mt-6 grid gap-6 xl:grid-cols-[1.4fr_1fr]">
+      <div className="mt-6 grid gap-6 lg:grid-cols-[1.5fr_1fr] [&>*]:min-w-0">
         <Card>
-          <div className="mb-4 flex items-center justify-between">
-            <h2 className="font-semibold">Tus vacantes</h2>
-            <Link href="/vacantes" className="text-sm text-emerald-400 hover:underline">
-              Ver todas
-            </Link>
-          </div>
-          {data.offers.length === 0 ? (
-            <EmptyState
-              title="Aún no publicas vacantes"
-              description="Publica una oferta y aparecerá en la sección Empleos de Connect Do."
-              action={<ButtonLink href="/vacantes/nueva">Publicar vacante</ButtonLink>}
-            />
+          <SectionTitle
+            action={
+              <Link href="/vacantes" className="text-[13px] text-brand hover:underline">
+                Ver todas
+              </Link>
+            }
+          >
+            Vacantes abiertas
+          </SectionTitle>
+          {open.length === 0 ? (
+            <div className="px-5 py-10 text-center">
+              <p className="text-[14px] text-muted">No tienes vacantes abiertas.</p>
+              <Link
+                href="/vacantes/nueva"
+                className="mt-2 inline-block text-[14px] font-medium text-brand hover:underline"
+              >
+                Publicar la primera
+              </Link>
+            </div>
           ) : (
-            <ul className="divide-y divide-white/5">
-              {data.offers.slice(0, 6).map((offer) => (
-                <li key={offer.id}>
+            <ul>
+              {open.slice(0, 6).map((offer) => (
+                <li key={offer.id} className="border-b border-line last:border-0">
                   <Link
                     href={`/vacantes/${offer.id}`}
-                    className="-mx-2 flex items-center gap-4 rounded-xl px-2 py-3 transition hover:bg-white/[0.04]"
+                    className="flex items-center gap-4 px-5 py-3 hover:bg-canvas"
                   >
                     <div className="min-w-0 flex-1">
-                      <p className="truncate font-medium">{offer.title}</p>
-                      <p className="mt-0.5 text-xs text-slate-500">
+                      <p className="truncate text-[14px] font-medium">{offer.title}</p>
+                      <p className="text-[12px] text-subtle">
                         {OFFER_TYPES[offer.type] ?? offer.type} · {timeAgo(offer.created_at)}
                       </p>
                     </div>
-                    {offer.is_closed ? (
-                      <Pill>Cerrada</Pill>
-                    ) : offer.new_applicants > 0 ? (
-                      <Pill tone="emerald">
-                        <Sparkles className="h-3 w-3" /> {offer.new_applicants} nuevos
-                      </Pill>
-                    ) : null}
-                    <p className="w-20 text-right text-sm tabular-nums text-slate-300">
-                      {offer.applicants}{" "}
-                      <span className="text-slate-500">postul.</span>
-                    </p>
+                    {offer.new_applicants > 0 && (
+                      <span className="tabular rounded bg-brand-soft px-1.5 py-0.5 text-[12px] font-medium text-brand">
+                        {offer.new_applicants} {offer.new_applicants === 1 ? "nueva" : "nuevas"}
+                      </span>
+                    )}
+                    <span className="tabular w-24 text-right text-[13px] text-muted">
+                      {offer.applicants} {offer.applicants === 1 ? "postulante" : "postulantes"}
+                    </span>
                   </Link>
                 </li>
               ))}
@@ -161,73 +155,90 @@ function Dashboard() {
           )}
         </Card>
 
-        <div className="space-y-6">
-          <Card>
-            <div className="mb-4 flex items-center justify-between">
-              <h2 className="font-semibold">Postulantes por etapa</h2>
-              <Link href="/pipeline" className="text-sm text-emerald-400 hover:underline">
+        <Card>
+          <SectionTitle
+            action={
+              <Link href="/pipeline" className="text-[13px] text-brand hover:underline">
                 Abrir pipeline
               </Link>
-            </div>
-            <ul className="space-y-3">
+            }
+          >
+            Por etapa
+          </SectionTitle>
+          <div className="px-5 py-4">
+            {/* Una sola barra: cuánto pesa cada etapa. */}
+            <div className="flex h-2.5 overflow-hidden rounded-full bg-sunken">
               {STATUS_ORDER.map((status) => {
                 const count = totals.by_status[status] ?? 0;
-                return (
-                  <li key={status}>
-                    <div className="mb-1 flex justify-between text-sm">
-                      <span className="text-slate-300">{STATUS_LABELS[status]}</span>
-                      <span className="tabular-nums text-slate-400">{count}</span>
-                    </div>
-                    <div className="h-2 rounded-full bg-white/5">
-                      <div
-                        className="h-2 rounded-full bg-gradient-to-r from-emerald-500 to-sky-500"
-                        style={{ width: `${(count / maxStatus) * 100}%` }}
-                      />
-                    </div>
-                  </li>
-                );
+                return count ? (
+                  <div
+                    key={status}
+                    className={STATUS_STYLES[status].dot}
+                    style={{ width: `${(count / totalApplicants) * 100}%` }}
+                  />
+                ) : null;
               })}
+            </div>
+            <ul className="mt-4 space-y-2">
+              {STATUS_ORDER.map((status) => (
+                <li key={status} className="flex items-center gap-2.5 text-[14px]">
+                  <span className={`h-2 w-2 rounded-full ${STATUS_STYLES[status].dot}`} />
+                  <span className="flex-1 text-muted">{STATUS_LABELS[status]}</span>
+                  <span className="tabular font-medium">{totals.by_status[status] ?? 0}</span>
+                </li>
+              ))}
             </ul>
-          </Card>
+          </div>
+        </Card>
+      </div>
 
-          <Card>
-            <h2 className="mb-4 font-semibold">Actividad reciente</h2>
-            {data.recent.length === 0 ? (
-              <p className="text-sm text-slate-500">
-                Cuando alguien se postule, lo verás aquí.
-              </p>
-            ) : (
-              <ul className="space-y-3">
-                {data.recent.map((item) => (
-                  <li key={item.id} className="flex items-start gap-3">
-                    <div className="mt-1.5 h-2 w-2 shrink-0 rounded-full bg-emerald-400" />
-                    <div className="min-w-0 flex-1">
-                      <p className="text-sm">
-                        <Link
-                          href={`/candidatos/${item.student_id}`}
-                          className="font-medium hover:underline"
-                        >
-                          {item.student_name}
-                        </Link>{" "}
-                        <span className="text-slate-400">se postuló a</span>{" "}
-                        <Link
-                          href={`/vacantes/${item.publication_id}`}
-                          className="font-medium hover:underline"
-                        >
-                          {item.publication_title}
-                        </Link>
-                      </p>
-                      <p className="mt-1 flex items-center gap-2 text-xs text-slate-500">
-                        {timeAgo(item.created_at)} <StatusBadge status={item.status} />
-                      </p>
-                    </div>
-                  </li>
-                ))}
-              </ul>
-            )}
-          </Card>
-        </div>
-      </section>
+      <Card className="mt-6">
+        <SectionTitle
+          action={
+            <Link href="/postulaciones" className="text-[13px] text-brand hover:underline">
+              Ver postulaciones
+            </Link>
+          }
+        >
+          Actividad reciente
+        </SectionTitle>
+        {data.recent.length === 0 ? (
+          <p className="px-5 py-8 text-center text-[14px] text-muted">
+            Cuando alguien se postule a tus vacantes, aparecerá aquí.
+          </p>
+        ) : (
+          <ol className="px-5 py-2">
+            {data.recent.map((item) => (
+              <li
+                key={item.id}
+                className="flex flex-col gap-1 border-b border-line py-3 last:border-0 sm:flex-row sm:items-center sm:gap-4"
+              >
+                <p className="min-w-0 flex-1 text-[14px] text-muted">
+                  <Link
+                    href={`/candidatos/${item.student_id}`}
+                    className="font-medium text-ink hover:underline"
+                  >
+                    {item.student_name}
+                  </Link>{" "}
+                  se postuló a{" "}
+                  <Link
+                    href={`/vacantes/${item.publication_id}`}
+                    className="text-ink hover:underline"
+                  >
+                    {item.publication_title}
+                  </Link>
+                </p>
+                <div className="flex items-center gap-3">
+                  <StatusBadge status={item.status} />
+                  <span className="w-28 whitespace-nowrap text-right text-[12px] text-subtle">
+                    {timeAgo(item.created_at)}
+                  </span>
+                </div>
+              </li>
+            ))}
+          </ol>
+        )}
+      </Card>
     </>
   );
 }

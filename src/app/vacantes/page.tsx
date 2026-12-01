@@ -2,22 +2,25 @@
 
 import Link from "next/link";
 import { useMemo, useState } from "react";
-import { Briefcase, FilePlus2, MapPin, Search, Sparkles } from "lucide-react";
+import { Plus } from "lucide-react";
 
 import { DashboardLayout } from "@/components/layout/DashboardLayout";
 import {
   Button,
   ButtonLink,
-  Card,
   EmptyState,
   ErrorBox,
   PageHeader,
   Pill,
+  SearchInput,
   Skeleton,
-  cx,
+  Table,
+  Tabs,
+  Td,
+  Th,
 } from "@/components/ui";
 import { apiGet, apiPatch } from "@/lib/api";
-import { MODALITIES, OFFER_TYPES, timeAgo } from "@/lib/format";
+import { MODALITIES, OFFER_TYPES, shortDate } from "@/lib/format";
 import type { CompanyDashboard, OfferSummary } from "@/lib/types";
 import { useResource } from "@/lib/useResource";
 
@@ -70,57 +73,34 @@ function Vacantes() {
     );
   }, [offers, filter, query]);
 
-  const counts = {
-    open: offers?.filter((o) => !o.is_closed).length ?? 0,
-    closed: offers?.filter((o) => o.is_closed).length ?? 0,
-    all: offers?.length ?? 0,
-  };
-
   return (
     <>
       <PageHeader
-        eyebrow="Vacantes"
-        title="Tus vacantes"
-        description="Empleos y pasantías publicados en Connect Do. Una vacante cerrada sigue visible pero ya no recibe postulaciones."
+        title="Vacantes"
+        description="Se publican en Empleos de Connect Do. Al cerrar una, sigue visible pero deja de recibir postulaciones."
         actions={
           <ButtonLink href="/vacantes/nueva">
-            <FilePlus2 className="h-4 w-4" /> Publicar vacante
+            <Plus className="h-4 w-4" /> Nueva vacante
           </ButtonLink>
         }
       />
 
-      <div className="mb-5 flex flex-col gap-3 md:flex-row md:items-center md:justify-between">
-        <div className="flex gap-1 rounded-xl bg-white/[0.04] p-1">
-          {(
-            [
-              ["open", "Abiertas"],
-              ["closed", "Cerradas"],
-              ["all", "Todas"],
-            ] as const
-          ).map(([value, label]) => (
-            <button
-              key={value}
-              onClick={() => setFilter(value)}
-              className={cx(
-                "rounded-lg px-3.5 py-1.5 text-sm font-medium transition",
-                filter === value
-                  ? "bg-emerald-500 text-white"
-                  : "text-slate-400 hover:text-white"
-              )}
-            >
-              {label} <span className="ml-1 opacity-70">{counts[value]}</span>
-            </button>
-          ))}
-        </div>
-        <label className="relative md:w-72">
-          <Search className="absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-slate-500" />
-          <input
-            value={query}
-            onChange={(e) => setQuery(e.target.value)}
-            placeholder="Buscar vacante…"
-            className="w-full rounded-xl border border-white/10 bg-slate-900/60 py-2.5 pl-9 pr-3 text-sm outline-none focus:border-emerald-500/60"
-          />
-        </label>
+      <div className="mb-4 flex flex-col gap-2 sm:flex-row sm:items-center sm:justify-between">
+        <Tabs
+          value={filter}
+          onChange={setFilter}
+          options={[
+            { value: "open", label: "Abiertas", count: offers?.filter((o) => !o.is_closed).length },
+            { value: "closed", label: "Cerradas", count: offers?.filter((o) => o.is_closed).length },
+            { value: "all", label: "Todas", count: offers?.length },
+          ]}
+        />
+        <SearchInput
+          value={query}
+          onChange={setQuery}
+          placeholder="Buscar vacante"
+          className="sm:w-64"
+        />
       </div>
 
       {error && (
@@ -130,20 +110,13 @@ function Vacantes() {
       )}
 
       {!offers ? (
-        <div className="space-y-3">
-          {[0, 1, 2].map((i) => (
-            <Skeleton key={i} className="h-24" />
-          ))}
-        </div>
+        <Skeleton className="h-64" />
       ) : visible.length === 0 ? (
         <EmptyState
-          icon={<Briefcase className="h-7 w-7" />}
-          title={
-            offers.length === 0 ? "Aún no publicas vacantes" : "Nada por aquí"
-          }
+          title={offers.length === 0 ? "Todavía no publicas vacantes" : "Nada por aquí"}
           description={
             offers.length === 0
-              ? "Tu primera vacante aparecerá en Empleos de Connect Do y avisará a quienes tengan alertas de empleo."
+              ? "Tu primera vacante aparecerá en Empleos de Connect Do y avisará a quienes tengan alertas parecidas."
               : "Prueba con otro filtro o búsqueda."
           }
           action={
@@ -153,60 +126,62 @@ function Vacantes() {
           }
         />
       ) : (
-        <div className="grid gap-3">
-          {visible.map((offer) => (
-            <Card
-              key={offer.id}
-              className={cx(
-                "flex flex-col gap-4 transition hover:border-white/20 md:flex-row md:items-center",
-                offer.is_closed && "opacity-70"
-              )}
-            >
-              <Link href={`/vacantes/${offer.id}`} className="min-w-0 flex-1">
-                <div className="flex flex-wrap items-center gap-2">
-                  <p className="truncate text-lg font-semibold">{offer.title}</p>
-                  {offer.is_closed ? (
-                    <Pill>Cerrada</Pill>
+        <Table>
+          <thead>
+            <tr>
+              <Th>Vacante</Th>
+              <Th>Estado</Th>
+              <Th className="text-right">Postulantes</Th>
+              <Th className="text-right">Nuevas</Th>
+              <Th>Publicada</Th>
+              <Th />
+            </tr>
+          </thead>
+          <tbody>
+            {visible.map((offer) => (
+              <tr key={offer.id} className="hover:bg-canvas/70">
+                <Td>
+                  <Link href={`/vacantes/${offer.id}`} className="font-medium hover:underline">
+                    {offer.title}
+                  </Link>
+                  <p className="text-[12px] text-subtle">
+                    {[
+                      OFFER_TYPES[offer.type] ?? offer.type,
+                      offer.modality && (MODALITIES[offer.modality] ?? offer.modality),
+                      offer.location,
+                    ]
+                      .filter(Boolean)
+                      .join(" · ")}
+                  </p>
+                </Td>
+                <Td>
+                  {offer.is_closed ? <Pill>Cerrada</Pill> : <Pill tone="go">Abierta</Pill>}
+                </Td>
+                <Td className="tabular text-right">{offer.applicants}</Td>
+                <Td className="tabular text-right">
+                  {offer.new_applicants > 0 ? (
+                    <span className="font-medium text-brand">{offer.new_applicants}</span>
                   ) : (
-                    <Pill tone="emerald">Abierta</Pill>
+                    <span className="text-subtle">0</span>
                   )}
-                </div>
-                <p className="mt-1 flex flex-wrap items-center gap-x-3 gap-y-1 text-sm text-slate-400">
-                  <span>{OFFER_TYPES[offer.type] ?? offer.type}</span>
-                  {offer.modality && <span>{MODALITIES[offer.modality] ?? offer.modality}</span>}
-                  {offer.location && (
-                    <span className="flex items-center gap-1">
-                      <MapPin className="h-3.5 w-3.5" /> {offer.location}
-                    </span>
-                  )}
-                  <span className="text-slate-500">Publicada {timeAgo(offer.created_at)}</span>
-                </p>
-              </Link>
-
-              <div className="flex items-center gap-3">
-                <Link
-                  href={`/vacantes/${offer.id}`}
-                  className="rounded-xl bg-white/[0.04] px-4 py-2 text-center hover:bg-white/[0.08]"
-                >
-                  <p className="text-xl font-bold tabular-nums">{offer.applicants}</p>
-                  <p className="text-xs text-slate-400">postulantes</p>
-                </Link>
-                {offer.new_applicants > 0 && (
-                  <Pill tone="emerald">
-                    <Sparkles className="h-3 w-3" /> {offer.new_applicants} nuevos
-                  </Pill>
-                )}
-                <Button
-                  variant={offer.is_closed ? "secondary" : "danger"}
-                  loading={busy === offer.id}
-                  onClick={() => toggle(offer)}
-                >
-                  {offer.is_closed ? "Reabrir" : "Cerrar"}
-                </Button>
-              </div>
-            </Card>
-          ))}
-        </div>
+                </Td>
+                <Td className="whitespace-nowrap text-[13px] text-muted">
+                  {shortDate(offer.created_at)}
+                </Td>
+                <Td className="text-right">
+                  <Button
+                    size="sm"
+                    variant={offer.is_closed ? "secondary" : "danger"}
+                    loading={busy === offer.id}
+                    onClick={() => toggle(offer)}
+                  >
+                    {offer.is_closed ? "Reabrir" : "Cerrar"}
+                  </Button>
+                </Td>
+              </tr>
+            ))}
+          </tbody>
+        </Table>
       )}
     </>
   );

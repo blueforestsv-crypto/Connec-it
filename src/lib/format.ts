@@ -18,14 +18,14 @@ export const STATUS_LABELS: Record<ApplicationStatus, string> = {
   rejected: "Descartado",
 };
 
-/** Colores de cada estado (fondo, texto y borde, para Tailwind). */
-export const STATUS_STYLES: Record<ApplicationStatus, string> = {
-  new: "bg-sky-500/15 text-sky-300 ring-sky-500/30",
-  reviewed: "bg-violet-500/15 text-violet-300 ring-violet-500/30",
-  contacted: "bg-amber-500/15 text-amber-300 ring-amber-500/30",
-  interview: "bg-emerald-500/15 text-emerald-300 ring-emerald-500/30",
-  selected: "bg-green-500/20 text-green-300 ring-green-500/40",
-  rejected: "bg-rose-500/15 text-rose-300 ring-rose-500/30",
+/** Colores de cada estado: insignia (fondo + texto) y punto. */
+export const STATUS_STYLES: Record<ApplicationStatus, { badge: string; dot: string }> = {
+  new: { badge: "bg-brand-soft text-brand", dot: "bg-brand" },
+  reviewed: { badge: "bg-[#f1ebfb] text-[#6d3fc7]", dot: "bg-[#8b5cf6]" },
+  contacted: { badge: "bg-warn-soft text-warn", dot: "bg-[#d97706]" },
+  interview: { badge: "bg-[#e6f3f5] text-[#0e7490]", dot: "bg-[#0891b2]" },
+  selected: { badge: "bg-go-soft text-go", dot: "bg-go" },
+  rejected: { badge: "bg-sunken text-muted", dot: "bg-subtle" },
 };
 
 export const OFFER_TYPES: Record<string, string> = {

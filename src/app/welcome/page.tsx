@@ -1,206 +1,130 @@
 import Image from "next/image";
 import Link from "next/link";
 
+const PREVIEW = [
+  { name: "Ana López", study: "Ing. de Sistemas · UES", stage: "Entrevista", tone: "bg-[#e6f3f5] text-[#0e7490]" },
+  { name: "Luis Pérez", study: "Ing. en Computación · UDB", stage: "Nueva", tone: "bg-brand-soft text-brand" },
+  { name: "María Rivas", study: "Estadística · UCA", stage: "Revisada", tone: "bg-[#f1ebfb] text-[#6d3fc7]" },
+  { name: "José Martínez", study: "Ing. de Sistemas · UES", stage: "Seleccionado", tone: "bg-go-soft text-go" },
+];
+
+const STEPS = [
+  ["Publica la vacante", "Aparece en Empleos de Connect Do y avisa a estudiantes con alertas parecidas."],
+  ["Revisa a quienes se postulan", "Su trayectoria, habilidades validadas y CV, en un solo lugar."],
+  ["Muévelos por etapas", "De nueva a seleccionado, arrastrando en el pipeline."],
+  ["Escríbeles directo", "El mensaje les llega a su chat del teléfono."],
+];
+
 export default function WelcomePage() {
   return (
-    <main className="min-h-screen bg-slate-950 text-white">
-      <section className="relative min-h-screen overflow-hidden">
-        <div className="absolute inset-0 bg-[radial-gradient(circle_at_top_left,rgba(16,185,129,0.22),transparent_35%),radial-gradient(circle_at_bottom_right,rgba(37,99,235,0.18),transparent_35%)]" />
+    <main className="min-h-screen">
+      <header className="mx-auto flex max-w-6xl items-center justify-between px-5 py-5 sm:px-8">
+        <Link href="/welcome" className="flex items-center gap-2.5">
+          <Image src="/assets/CI-01.png" alt="Connect It" width={30} height={30} priority />
+          <span className="text-[15px] font-semibold">Connect It</span>
+        </Link>
+        <nav className="flex items-center gap-1 text-[14px]">
+          <Link href="/login" className="rounded-md px-3 py-1.5 text-muted hover:text-ink">
+            Iniciar sesión
+          </Link>
+          <Link
+            href="/registro"
+            className="rounded-md bg-brand px-3.5 py-1.5 font-medium text-white hover:bg-brand-hover"
+          >
+            Crear cuenta
+          </Link>
+        </nav>
+      </header>
 
-        <div className="relative z-10 mx-auto flex min-h-screen max-w-7xl flex-col px-6 py-8">
-          <header className="flex items-center justify-between">
-            <div className="flex items-center gap-3">
-              <Image
-                src="/assets/CI-01.png"
-                alt="Connect It"
-                width={48}
-                height={48}
-                className="h-12 w-auto object-contain"
-                priority
-              />
-
-              <div>
-                <p className="text-lg font-black">Connect It</p>
-                <p className="text-xs text-slate-400">Panel empresarial</p>
-              </div>
-            </div>
-
-            <div className="hidden items-center gap-3 sm:flex">
-              <Link
-                href="/login"
-                className="rounded-xl bg-white/10 px-4 py-2 text-sm font-bold text-white transition hover:bg-white/15"
-              >
-                Iniciar sesión
-              </Link>
-
-              <Link
-                href="/registro"
-                className="rounded-xl bg-emerald-500 px-4 py-2 text-sm font-bold text-white transition hover:bg-emerald-400"
-              >
-                Crear cuenta
-              </Link>
-            </div>
-          </header>
-
-          <div className="grid flex-1 items-center gap-12 py-16 lg:grid-cols-[1.05fr_0.95fr]">
-            <section>
-              <p className="text-sm font-bold uppercase tracking-[0.3em] text-emerald-400">
-                Gestión segura de talento
-              </p>
-
-              <h1 className="mt-6 max-w-3xl text-5xl font-black leading-tight md:text-6xl">
-                Conecta tu empresa con talento joven de forma ordenada,
-                profesional y confiable.
-              </h1>
-
-              <p className="mt-6 max-w-2xl text-lg leading-8 text-slate-300">
-                Connect It permite a empresas gestionar vacantes, candidatos,
-                postulaciones y procesos de selección desde un panel
-                empresarial diseñado para equipos de RRHH.
-              </p>
-
-              <div className="mt-8 flex flex-col gap-3 sm:flex-row">
-                <Link
-                  href="/login"
-                  className="rounded-xl bg-emerald-500 px-6 py-4 text-center text-sm font-black text-white transition hover:bg-emerald-400"
-                >
-                  Iniciar sesión empresarial
-                </Link>
-
-                <Link
-                  href="/registro"
-                  className="rounded-xl bg-white/10 px-6 py-4 text-center text-sm font-black text-white transition hover:bg-white/15"
-                >
-                  Crear cuenta de empresa
-                </Link>
-              </div>
-
-              <div className="mt-10 grid gap-4 md:grid-cols-3">
-                <TrustMiniCard
-                  title="Acceso protegido"
-                  detail="Ingreso privado para empresas."
-                />
-
-                <TrustMiniCard
-                  title="Procesos claros"
-                  detail="Seguimiento visual de candidatos."
-                />
-
-                <TrustMiniCard
-                  title="Datos organizados"
-                  detail="Información centralizada de RRHH."
-                />
-              </div>
-            </section>
-
-            <section className="rounded-3xl border border-white/10 bg-white/[0.04] p-6 shadow-2xl shadow-black/30 backdrop-blur">
-              <div className="rounded-2xl border border-white/10 bg-slate-900 p-6">
-                <div className="flex items-center justify-between gap-4">
-                  <div>
-                    <p className="text-sm text-slate-400">
-                      Acceso empresarial
-                    </p>
-                    <h2 className="mt-1 text-2xl font-black">Connect It</h2>
-                  </div>
-
-                  <span className="rounded-full bg-emerald-500/15 px-3 py-1 text-xs font-bold text-emerald-300">
-                    Privado
-                  </span>
-                </div>
-
-                <div className="mt-8 rounded-2xl border border-emerald-500/20 bg-emerald-500/10 p-5">
-                  <p className="text-sm font-bold text-emerald-300">
-                    Entorno protegido para empresas
-                  </p>
-
-                  <p className="mt-3 text-sm leading-6 text-slate-300">
-                    El panel empresarial está diseñado para que organizaciones
-                    autorizadas gestionen procesos de talento en un entorno
-                    privado, ordenado y profesional.
-                  </p>
-                </div>
-
-                <div className="mt-6 space-y-4">
-                  <WelcomeFeature
-                    title="Inicio de sesión empresarial"
-                    detail="Acceso privado para equipos autorizados de recursos humanos."
-                  />
-
-                  <WelcomeFeature
-                    title="Empresas verificadas"
-                    detail="Las empresas revisadas por Connect Do muestran una insignia de confianza."
-                  />
-
-                  <WelcomeFeature
-                    title="Gestión responsable de información"
-                    detail="Los datos de candidatos, vacantes y procesos se administran dentro del panel."
-                  />
-
-                  <WelcomeFeature
-                    title="Panel centralizado"
-                    detail="Todo el flujo de reclutamiento se organiza desde una sola plataforma."
-                  />
-                </div>
-              </div>
-
-              <div className="mt-5 grid gap-4 md:grid-cols-2">
-                <SecurityCard
-                  title="Validación empresarial"
-                  detail="El acceso está pensado para organizaciones autorizadas."
-                />
-
-                <SecurityCard
-                  title="Gestión responsable"
-                  detail="Los procesos de talento se administran de forma ordenada."
-                />
-              </div>
-            </section>
+      <section className="mx-auto grid max-w-6xl gap-12 px-5 pb-20 pt-10 sm:px-8 lg:grid-cols-[1.05fr_1fr] lg:items-center lg:pt-16 [&>*]:min-w-0">
+        <div>
+          <p className="text-[14px] text-muted">Para empresas · El Salvador</p>
+          <h1 className="mt-4 font-display text-[52px] leading-[1.02] tracking-[-0.015em] sm:text-[64px]">
+            Contrata talento joven sin perderte en hojas de cálculo.
+          </h1>
+          <p className="mt-6 max-w-lg text-[17px] leading-7 text-muted">
+            Connect It es el panel de las empresas en Connect Do: publicas tus
+            vacantes, ves a quienes se postulan y llevas el proceso completo
+            hasta la contratación.
+          </p>
+          <div className="mt-8 flex flex-wrap gap-3">
+            <Link
+              href="/registro"
+              className="rounded-md bg-brand px-5 py-2.5 text-[15px] font-medium text-white hover:bg-brand-hover"
+            >
+              Crear cuenta de empresa
+            </Link>
+            <Link
+              href="/login"
+              className="rounded-md border border-line-strong bg-surface px-5 py-2.5 text-[15px] font-medium hover:bg-sunken"
+            >
+              Ya tengo cuenta
+            </Link>
           </div>
+          <p className="mt-4 text-[13px] text-subtle">
+            Usa la misma cuenta de Connect Do.
+          </p>
+        </div>
 
-          <footer className="border-t border-white/10 py-5 text-center text-xs text-slate-500">
-            Connect It · Plataforma empresarial para gestión de talento joven
-          </footer>
+        {/* Una muestra de cómo se ve el panel. */}
+        <div className="rounded-lg border border-line bg-surface shadow-[0_24px_60px_-28px_rgba(23,24,28,0.25)]">
+          <div className="flex items-center justify-between border-b border-line px-5 py-3.5">
+            <div>
+              <p className="text-[14px] font-semibold">Pasantía en desarrollo frontend</p>
+              <p className="text-[12px] text-subtle">Híbrido · San Salvador · 12 postulantes</p>
+            </div>
+            <span className="rounded bg-go-soft px-1.5 py-0.5 text-[12px] font-medium text-go">
+              Abierta
+            </span>
+          </div>
+          <ul>
+            {PREVIEW.map((person) => (
+              <li
+                key={person.name}
+                className="flex items-center gap-3 border-b border-line px-5 py-3 last:border-0"
+              >
+                <span className="flex h-8 w-8 items-center justify-center rounded-full bg-sunken text-[12px] font-semibold text-muted">
+                  {person.name
+                    .split(" ")
+                    .map((w) => w[0])
+                    .join("")}
+                </span>
+                <div className="min-w-0 flex-1">
+                  <p className="text-[14px] font-medium">{person.name}</p>
+                  <p className="truncate text-[12px] text-subtle">{person.study}</p>
+                </div>
+                <span className={`rounded-full px-2 py-0.5 text-[12px] font-medium ${person.tone}`}>
+                  {person.stage}
+                </span>
+              </li>
+            ))}
+          </ul>
         </div>
       </section>
-    </main>
-  );
-}
 
-function TrustMiniCard({ title, detail }: { title: string; detail: string }) {
-  return (
-    <div className="rounded-2xl border border-white/10 bg-white/[0.04] p-4">
-      <p className="font-bold">{title}</p>
-      <p className="mt-2 text-sm leading-6 text-slate-400">{detail}</p>
-    </div>
-  );
-}
-
-function WelcomeFeature({
-  title,
-  detail,
-}: {
-  title: string;
-  detail: string;
-}) {
-  return (
-    <div className="rounded-2xl bg-white/[0.04] p-4">
-      <div className="flex items-start gap-3">
-        <span className="mt-1 h-2.5 w-2.5 rounded-full bg-emerald-400" />
-
-        <div>
-          <p className="font-bold text-white">{title}</p>
-          <p className="mt-1 text-sm leading-6 text-slate-400">{detail}</p>
+      <section className="border-t border-line bg-surface">
+        <div className="mx-auto max-w-6xl px-5 py-16 sm:px-8">
+          <h2 className="max-w-xl font-display text-[36px] leading-tight">
+            De la vacante a la contratación, en cuatro pasos.
+          </h2>
+          <ol className="mt-10 grid gap-8 sm:grid-cols-2 lg:grid-cols-4">
+            {STEPS.map(([title, text], index) => (
+              <li key={title} className="border-t border-ink pt-4">
+                <span className="tabular font-display text-[28px] leading-none text-subtle">
+                  0{index + 1}
+                </span>
+                <p className="mt-3 text-[15px] font-semibold">{title}</p>
+                <p className="mt-1 text-[14px] leading-6 text-muted">{text}</p>
+              </li>
+            ))}
+          </ol>
         </div>
-      </div>
-    </div>
-  );
-}
+      </section>
 
-function SecurityCard({ title, detail }: { title: string; detail: string }) {
-  return (
-    <div className="rounded-2xl border border-white/10 bg-white/[0.03] p-4">
-      <p className="text-sm font-bold text-white">{title}</p>
-      <p className="mt-2 text-xs leading-5 text-slate-400">{detail}</p>
-    </div>
+      <footer className="mx-auto flex max-w-6xl flex-col gap-2 px-5 py-8 text-[13px] text-subtle sm:flex-row sm:justify-between sm:px-8">
+        <p>Connect It · Panel para empresas de Connect Do</p>
+        <p>Hecho en El Salvador</p>
+      </footer>
+    </main>
   );
 }

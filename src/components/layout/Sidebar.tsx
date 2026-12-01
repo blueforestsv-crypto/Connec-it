@@ -9,26 +9,40 @@ import {
   Building2,
   Columns3,
   FileText,
-  LayoutDashboard,
+  Home,
   LogOut,
   Megaphone,
   MessageSquare,
-  Users,
+  Search,
   X,
 } from "lucide-react";
 
-import { cx } from "@/components/ui";
+import { Avatar, cx } from "@/components/ui";
 import { logout } from "@/lib/api";
 
-const menuItems = [
-  { label: "Panel", href: "/dashboard", icon: LayoutDashboard },
-  { label: "Vacantes", href: "/vacantes", icon: Briefcase },
-  { label: "Postulaciones", href: "/postulaciones", icon: FileText },
-  { label: "Pipeline RRHH", href: "/pipeline", icon: Columns3 },
-  { label: "Buscar talento", href: "/candidatos", icon: Users },
-  { label: "Mensajes", href: "/mensajes", icon: MessageSquare },
-  { label: "Mi empresa", href: "/empresa", icon: Building2 },
-  { label: "Campañas", href: "/campanas", icon: Megaphone, soon: true },
+const SECTIONS = [
+  {
+    items: [
+      { label: "Inicio", href: "/dashboard", icon: Home },
+      { label: "Mensajes", href: "/mensajes", icon: MessageSquare },
+    ],
+  },
+  {
+    title: "Contratación",
+    items: [
+      { label: "Vacantes", href: "/vacantes", icon: Briefcase },
+      { label: "Postulaciones", href: "/postulaciones", icon: FileText },
+      { label: "Pipeline", href: "/pipeline", icon: Columns3 },
+      { label: "Buscar talento", href: "/candidatos", icon: Search },
+    ],
+  },
+  {
+    title: "Empresa",
+    items: [
+      { label: "Perfil de la empresa", href: "/empresa", icon: Building2 },
+      { label: "Campañas", href: "/campanas", icon: Megaphone, soon: true },
+    ],
+  },
 ];
 
 export function Sidebar({
@@ -46,78 +60,89 @@ export function Sidebar({
 
   const content = (
     <div className="flex h-full flex-col">
-      <div className="mb-8 flex items-center gap-3">
+      <div className="flex items-center gap-2.5 px-2">
         <Image
           src="/assets/CI-01.png"
           alt="Connect It"
-          width={44}
-          height={44}
-          className="h-11 w-auto object-contain"
+          width={28}
+          height={28}
+          className="h-7 w-auto"
           priority
         />
-        <div>
-          <p className="text-xl font-bold leading-tight">Connect It</p>
-          <p className="text-xs text-slate-400">Panel empresarial</p>
-        </div>
+        <span className="text-[15px] font-semibold tracking-tight">Connect It</span>
         <button
           aria-label="Cerrar menú"
           onClick={onClose}
-          className="ml-auto rounded-lg p-2 text-slate-400 hover:bg-white/10 lg:hidden"
+          className="ml-auto rounded p-1 text-muted hover:bg-sunken lg:hidden"
         >
-          <X className="h-5 w-5" />
+          <X className="h-4 w-4" />
         </button>
       </div>
 
-      <nav className="min-h-0 flex-1 space-y-1 overflow-y-auto">
-        {menuItems.map((item) => {
-          const active =
-            item.href === "/dashboard"
-              ? pathname === "/dashboard"
-              : pathname.startsWith(item.href);
-          const Icon = item.icon;
-          return (
-            <Link
-              key={item.href}
-              href={item.href}
-              onClick={onClose}
-              className={cx(
-                "flex items-center gap-3 rounded-xl px-3.5 py-2.5 text-sm font-medium transition",
-                active
-                  ? "bg-emerald-500 text-white shadow-lg shadow-emerald-500/20"
-                  : "text-slate-300 hover:bg-white/[0.07] hover:text-white"
-              )}
-            >
-              <Icon className="h-[18px] w-[18px]" />
-              {item.label}
-              {item.soon && (
-                <span className="ml-auto rounded-full bg-white/10 px-2 py-0.5 text-[10px] font-semibold text-slate-400">
-                  Pronto
-                </span>
-              )}
-            </Link>
-          );
-        })}
+      <nav className="mt-6 min-h-0 flex-1 space-y-5 overflow-y-auto">
+        {SECTIONS.map((section, index) => (
+          <div key={index}>
+            {section.title && (
+              <p className="mb-1 px-2 text-[12px] text-subtle">{section.title}</p>
+            )}
+            <ul className="space-y-px">
+              {section.items.map((item) => {
+                const active =
+                  item.href === "/dashboard"
+                    ? pathname === "/dashboard"
+                    : pathname.startsWith(item.href);
+                const Icon = item.icon;
+                return (
+                  <li key={item.href}>
+                    <Link
+                      href={item.href}
+                      onClick={onClose}
+                      className={cx(
+                        "flex items-center gap-2.5 rounded-md px-2 py-1.5 text-[14px] transition-colors",
+                        active
+                          ? "bg-surface font-medium text-ink shadow-[0_1px_2px_rgba(0,0,0,0.06)] ring-1 ring-line"
+                          : "text-muted hover:bg-sunken hover:text-ink"
+                      )}
+                    >
+                      <Icon
+                        className={cx("h-4 w-4", active ? "text-brand" : "text-subtle")}
+                        strokeWidth={1.75}
+                      />
+                      {item.label}
+                      {"soon" in item && item.soon && (
+                        <span className="ml-auto text-[11px] text-subtle">pronto</span>
+                      )}
+                    </Link>
+                  </li>
+                );
+              })}
+            </ul>
+          </div>
+        ))}
       </nav>
 
-      <div className="mt-6 border-t border-white/10 pt-5">
+      <div className="mt-4 border-t border-line pt-3">
         <Link
           href="/empresa"
           onClick={onClose}
-          className="mb-3 block rounded-2xl bg-white/[0.04] p-4 transition hover:bg-white/[0.07]"
+          className="flex items-center gap-2.5 rounded-md px-2 py-1.5 hover:bg-sunken"
         >
-          <p className="flex items-center gap-1.5 truncate text-sm font-semibold">
-            {companyName}
-            {verified && <BadgeCheck className="h-4 w-4 shrink-0 text-sky-400" />}
-          </p>
-          <p className="mt-0.5 text-xs text-slate-500">
-            {verified ? "Empresa verificada" : "Empresa sin verificar"}
-          </p>
+          <Avatar name={companyName} size={28} />
+          <div className="min-w-0">
+            <p className="flex items-center gap-1 truncate text-[13px] font-medium">
+              {companyName}
+              {verified && <BadgeCheck className="h-3.5 w-3.5 shrink-0 text-brand" />}
+            </p>
+            <p className="text-[12px] text-subtle">
+              {verified ? "Verificada" : "Sin verificar"}
+            </p>
+          </div>
         </Link>
         <button
           onClick={logout}
-          className="flex w-full items-center justify-center gap-2 rounded-xl border border-white/10 px-4 py-2.5 text-sm font-semibold text-slate-300 transition hover:bg-rose-500/10 hover:text-rose-300"
+          className="mt-1 flex w-full items-center gap-2.5 rounded-md px-2 py-1.5 text-[13px] text-muted hover:bg-sunken hover:text-ink"
         >
-          <LogOut className="h-4 w-4" /> Cerrar sesión
+          <LogOut className="h-4 w-4 text-subtle" strokeWidth={1.75} /> Cerrar sesión
         </button>
       </div>
     </div>
@@ -125,16 +150,14 @@ export function Sidebar({
 
   return (
     <>
-      {/* Escritorio */}
-      <aside className="sticky top-0 hidden h-screen w-72 shrink-0 border-r border-white/10 bg-slate-900/70 p-6 lg:block">
+      <aside className="sticky top-0 hidden h-screen w-60 shrink-0 border-r border-line px-3 py-5 lg:block">
         {content}
       </aside>
 
-      {/* Celular: panel deslizable */}
       {open && (
         <div className="fixed inset-0 z-40 lg:hidden">
-          <div className="absolute inset-0 bg-black/60" onClick={onClose} />
-          <aside className="absolute inset-y-0 left-0 w-72 border-r border-white/10 bg-slate-900 p-6">
+          <div className="absolute inset-0 bg-ink/30" onClick={onClose} />
+          <aside className="absolute inset-y-0 left-0 w-64 border-r border-line bg-canvas px-3 py-5 shadow-xl">
             {content}
           </aside>
         </div>

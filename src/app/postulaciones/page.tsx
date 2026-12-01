@@ -1,7 +1,6 @@
 "use client";
 
 import { useMemo, useState } from "react";
-import { FileText, Search } from "lucide-react";
 
 import { ApplicantList } from "@/components/applicants";
 import { DashboardLayout } from "@/components/layout/DashboardLayout";
@@ -9,13 +8,14 @@ import {
   EmptyState,
   ErrorBox,
   PageHeader,
+  SearchInput,
   Select,
   Skeleton,
-  StatCard,
+  Tabs,
 } from "@/components/ui";
 import { apiGet } from "@/lib/api";
 import { STATUS_LABELS, STATUS_ORDER, fullName } from "@/lib/format";
-import type { Application } from "@/lib/types";
+import type { Application, ApplicationStatus } from "@/lib/types";
 import { useResource } from "@/lib/useResource";
 
 export default function PostulacionesPage() {
@@ -34,7 +34,7 @@ function Postulaciones() {
     reload,
   } = useResource(() => apiGet<Application[]>("/applications/received"));
   const [offer, setOffer] = useState("");
-  const [status, setStatus] = useState("");
+  const [stage, setStage] = useState<ApplicationStatus | "all">("all");
   const [query, setQuery] = useState("");
 
   const offers = useMemo(() => {
@@ -45,56 +45,49 @@ function Postulaciones() {
     return [...map.entries()];
   }, [applications]);
 
+  const inOffer = useMemo(
+    () => (applications ?? []).filter((a) => !offer || a.publication_id === offer),
+    [applications, offer]
+  );
+
   const visible = useMemo(() => {
     const text = query.trim().toLowerCase();
-    return (applications ?? []).filter(
+    return inOffer.filter(
       (a) =>
-        (!offer || a.publication_id === offer) &&
-        (!status || a.status === status) &&
+        (stage === "all" || a.status === stage) &&
         (!text || fullName(a.student).toLowerCase().includes(text))
     );
-  }, [applications, offer, status, query]);
-
-  const count = (s: string) => applications?.filter((a) => a.status === s).length ?? 0;
+  }, [inOffer, stage, query]);
 
   return (
     <>
       <PageHeader
-        eyebrow="Postulaciones"
-        title="Postulaciones recibidas"
-        description="Revisa a cada persona, cambia su etapa y escríbele directamente a su chat de Connect Do."
+        title="Postulaciones"
+        description="Cambia la etapa de cada persona o escríbele: el mensaje le llega a su chat de Connect Do."
       />
 
-      <section className="mb-6 grid gap-4 sm:grid-cols-2 xl:grid-cols-4">
-        <StatCard label="Total" value={applications?.length ?? "—"} />
-        <StatCard label="Nuevas" value={count("new")} tone="sky" />
-        <StatCard label="En entrevista" value={count("interview")} tone="violet" />
-        <StatCard label="Seleccionadas" value={count("selected")} tone="amber" />
-      </section>
+      <div className="mb-4 overflow-x-auto">
+        <Tabs
+          value={stage}
+          onChange={setStage}
+          options={[
+            { value: "all", label: "Todas", count: inOffer.length },
+            ...STATUS_ORDER.map((s) => ({
+              value: s,
+              label: STATUS_LABELS[s],
+              count: inOffer.filter((a) => a.status === s).length,
+            })),
+          ]}
+        />
+      </div>
 
-      <div className="mb-5 grid gap-3 md:grid-cols-[1fr_220px_220px]">
-        <label className="relative">
-          <Search className="absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-slate-500" />
-          <input
-            value={query}
-            onChange={(e) => setQuery(e.target.value)}
-            placeholder="Buscar por nombre…"
-            className="w-full rounded-xl border border-white/10 bg-slate-900/60 py-2.5 pl-9 pr-3 text-sm outline-none focus:border-emerald-500/60"
-          />
-        </label>
-        <Select value={offer} onChange={(e) => setOffer(e.target.value)}>
+      <div className="mb-4 grid gap-2 sm:grid-cols-[1fr_260px]">
+        <SearchInput value={query} onChange={setQuery} placeholder="Buscar por nombre" />
+        <Select value={offer} onChange={(e) => setOffer(e.target.value)} aria-label="Vacante">
           <option value="">Todas las vacantes</option>
           {offers.map(([id, title]) => (
             <option key={id} value={id}>
               {title}
-            </option>
-          ))}
-        </Select>
-        <Select value={status} onChange={(e) => setStatus(e.target.value)}>
-          <option value="">Todas las etapas</option>
-          {STATUS_ORDER.map((s) => (
-            <option key={s} value={s}>
-              {STATUS_LABELS[s]}
             </option>
           ))}
         </Select>
@@ -107,19 +100,14 @@ function Postulaciones() {
       )}
 
       {!applications ? (
-        <div className="space-y-3">
-          {[0, 1, 2].map((i) => (
-            <Skeleton key={i} className="h-24" />
-          ))}
-        </div>
+        <Skeleton className="h-80" />
       ) : visible.length === 0 ? (
         <EmptyState
-          icon={<FileText className="h-7 w-7" />}
-          title={applications.length === 0 ? "Aún no hay postulaciones" : "Sin resultados"}
+          title={applications.length === 0 ? "Aún no hay postulaciones" : "Nadie por aquí"}
           description={
             applications.length === 0
-              ? "Cuando alguien se postule a tus vacantes desde Connect Do, aparecerá aquí."
-              : "Prueba con otros filtros."
+              ? "Cuando alguien se postule a tus vacantes desde Connect Do, aparecerá en esta lista."
+              : "Prueba con otra etapa, vacante o nombre."
           }
         />
       ) : (

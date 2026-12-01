@@ -3,7 +3,7 @@
 import Link from "next/link";
 import { useState } from "react";
 import type { FormEvent } from "react";
-import { GraduationCap, Search, Users } from "lucide-react";
+import { Search } from "lucide-react";
 
 import { DashboardLayout } from "@/components/layout/DashboardLayout";
 import {
@@ -56,56 +56,47 @@ function Talento() {
 
   const set = (key: keyof typeof EMPTY) => (value: string) =>
     setFilters((f) => ({ ...f, [key]: value }));
+  const hasFilters = Object.values(applied).some((v) => v.trim());
 
   return (
     <>
       <PageHeader
-        eyebrow="Talento"
         title="Buscar talento"
         description="Estudiantes y recién graduados con perfil público en Connect Do. Los perfiles privados no aparecen."
       />
 
-      <Card className="mb-6">
-        <form onSubmit={submit} className="grid gap-3 md:grid-cols-2 xl:grid-cols-[2fr_1fr_1fr_1fr_auto] xl:items-end">
+      <Card className="mb-5 p-4">
+        <form
+          onSubmit={submit}
+          className="grid gap-3 md:grid-cols-2 xl:grid-cols-[1.6fr_1fr_1fr_1fr_auto] xl:items-end [&>*]:min-w-0"
+        >
           <Input
             label="Nombre o palabra clave"
-            placeholder="Ej.: Flutter, diseño, Ana…"
+            placeholder="Flutter, diseño, Ana…"
             value={filters.q}
             onChange={(e) => set("q")(e.target.value)}
           />
           <Input
             label="Carrera"
-            placeholder="Ej.: Sistemas"
+            placeholder="Sistemas"
             value={filters.career}
             onChange={(e) => set("career")(e.target.value)}
           />
           <Input
             label="Universidad"
-            placeholder="Ej.: UES"
+            placeholder="UES"
             value={filters.university}
             onChange={(e) => set("university")(e.target.value)}
           />
           <Input
             label="Habilidad"
-            placeholder="Ej.: Python"
+            placeholder="Python"
             value={filters.skill}
             onChange={(e) => set("skill")(e.target.value)}
           />
-          <div className="flex gap-2">
-            <Button type="submit" loading={loading}>
-              <Search className="h-4 w-4" /> Buscar
-            </Button>
-            <Button
-              type="button"
-              variant="ghost"
-              onClick={() => {
-                setFilters(EMPTY);
-                search(EMPTY);
-              }}
-            >
-              Limpiar
-            </Button>
-          </div>
+          <Button type="submit" loading={loading} className="h-[38px]">
+            <Search className="h-4 w-4" /> Buscar
+          </Button>
         </form>
       </Card>
 
@@ -116,54 +107,77 @@ function Talento() {
       )}
 
       {!results ? (
-        <div className="grid gap-4 md:grid-cols-2 xl:grid-cols-3">
-          {[0, 1, 2, 3, 4, 5].map((i) => (
-            <Skeleton key={i} className="h-44" />
-          ))}
-        </div>
+        <Skeleton className="h-80" />
       ) : results.length === 0 ? (
         <EmptyState
-          icon={<Users className="h-7 w-7" />}
           title="Nadie coincide con la búsqueda"
           description="Prueba con menos filtros o con otra palabra."
+          action={
+            hasFilters && (
+              <Button
+                variant="secondary"
+                onClick={() => {
+                  setFilters(EMPTY);
+                  search(EMPTY);
+                }}
+              >
+                Quitar filtros
+              </Button>
+            )
+          }
         />
       ) : (
-        <div className="grid gap-4 md:grid-cols-2 xl:grid-cols-3">
-          {results.map((person) => (
-            <Link key={person.id} href={`/candidatos/${person.id}`}>
-              <Card className="h-full transition hover:-translate-y-0.5 hover:border-emerald-500/40">
-                <div className="flex items-start gap-3">
-                  <Avatar name={person.name} photo={person.photo} size={52} />
-                  <div className="min-w-0 flex-1">
-                    <p className="truncate font-semibold">{person.name}</p>
-                    <p className="line-clamp-2 text-sm text-slate-400">
-                      {person.headline || person.career || "Estudiante"}
-                    </p>
-                  </div>
-                  {person.has_applied && <Pill tone="emerald">Postulado</Pill>}
-                </div>
-                {(person.career || person.university) && (
-                  <p className="mt-3 flex items-center gap-1.5 text-xs text-slate-500">
-                    <GraduationCap className="h-3.5 w-3.5 shrink-0" />
-                    <span className="truncate">
-                      {[person.career, person.university].filter(Boolean).join(" · ")}
-                    </span>
-                  </p>
-                )}
-                {person.skills.length > 0 && (
-                  <div className="mt-3 flex flex-wrap gap-1.5">
-                    {person.skills.slice(0, 5).map((skill) => (
-                      <Pill key={skill}>{skill}</Pill>
-                    ))}
-                    {person.skills.length > 5 && (
-                      <Pill>+{person.skills.length - 5}</Pill>
+        <>
+          <p className="mb-2 text-[13px] text-muted">
+            {results.length} {results.length === 1 ? "persona" : "personas"}
+            {hasFilters && (
+              <button
+                onClick={() => {
+                  setFilters(EMPTY);
+                  search(EMPTY);
+                }}
+                className="ml-2 text-brand hover:underline"
+              >
+                Quitar filtros
+              </button>
+            )}
+          </p>
+          <Card>
+            <ul>
+              {results.map((person) => (
+                <li key={person.id} className="border-b border-line last:border-0">
+                  <Link
+                    href={`/candidatos/${person.id}`}
+                    className="flex flex-col gap-3 px-5 py-4 hover:bg-canvas/70 sm:flex-row sm:items-center"
+                  >
+                    <div className="flex min-w-0 flex-1 items-center gap-3">
+                      <Avatar name={person.name} photo={person.photo} size={40} />
+                      <div className="min-w-0">
+                        <p className="flex items-center gap-2 text-[14px] font-medium">
+                          {person.name}
+                          {person.has_applied && <Pill tone="go">Se postuló</Pill>}
+                        </p>
+                        <p className="truncate text-[13px] text-muted">
+                          {[person.career, person.university].filter(Boolean).join(" · ") ||
+                            person.headline ||
+                            "Estudiante"}
+                        </p>
+                      </div>
+                    </div>
+                    {person.skills.length > 0 && (
+                      <div className="flex flex-wrap gap-1 sm:max-w-[45%] sm:justify-end">
+                        {person.skills.slice(0, 4).map((skill) => (
+                          <Pill key={skill}>{skill}</Pill>
+                        ))}
+                        {person.skills.length > 4 && <Pill>+{person.skills.length - 4}</Pill>}
+                      </div>
                     )}
-                  </div>
-                )}
-              </Card>
-            </Link>
-          ))}
-        </div>
+                  </Link>
+                </li>
+              ))}
+            </ul>
+          </Card>
+        </>
       )}
     </>
   );

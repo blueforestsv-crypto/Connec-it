@@ -4,7 +4,6 @@ import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { useEffect, useState } from "react";
 import type { FormEvent } from "react";
-import { Building2 } from "lucide-react";
 
 import { AuthShell } from "@/components/layout/AuthShell";
 import { Button, ErrorBox, Input, Select } from "@/components/ui";
@@ -92,16 +91,14 @@ export default function RegistroPage() {
       footer={
         <>
           ¿Ya tienes cuenta?{" "}
-          <Link href="/login" className="font-semibold text-emerald-400 hover:underline">
+          <Link href="/login" className="font-semibold text-brand hover:underline">
             Inicia sesión
           </Link>
         </>
       }
     >
       <form onSubmit={submit} className="space-y-4">
-        <p className="flex items-center gap-2 text-xs font-semibold uppercase tracking-wider text-slate-500">
-          <Building2 className="h-4 w-4" /> Empresa
-        </p>
+        <p className="text-[14px] font-semibold">La empresa</p>
         <Input
           label="Nombre de la empresa"
           placeholder="Ej.: Grupo Empresarial ABC"
@@ -132,9 +129,7 @@ export default function RegistroPage() {
           </Select>
         </div>
 
-        <p className="pt-2 text-xs font-semibold uppercase tracking-wider text-slate-500">
-          Quién administra la cuenta
-        </p>
+        <p className="border-t border-line pt-5 text-[14px] font-semibold">Quién administra la cuenta</p>
         <div className="grid gap-4 sm:grid-cols-2">
           <Input
             label="Nombre"
@@ -180,12 +175,12 @@ export default function RegistroPage() {
           />
         </div>
 
-        <label className="flex cursor-pointer items-start gap-3 text-sm text-slate-400">
+        <label className="flex cursor-pointer items-start gap-3 text-sm text-muted">
           <input
             type="checkbox"
             checked={accepted}
             onChange={(e) => setAccepted(e.target.checked)}
-            className="mt-0.5 h-4 w-4 accent-emerald-500"
+            className="mt-0.5 h-4 w-4 accent-[#2453d9]"
           />
           <span>
             Acepto los{" "}
@@ -193,7 +188,7 @@ export default function RegistroPage() {
               href={apiUrl("/terminos")}
               target="_blank"
               rel="noreferrer"
-              className="text-emerald-400 hover:underline"
+              className="text-brand hover:underline"
             >
               términos
             </a>{" "}
@@ -202,7 +197,7 @@ export default function RegistroPage() {
               href={apiUrl("/privacidad")}
               target="_blank"
               rel="noreferrer"
-              className="text-emerald-400 hover:underline"
+              className="text-brand hover:underline"
             >
               política de privacidad
             </a>
@@ -212,7 +207,7 @@ export default function RegistroPage() {
 
         {error && <ErrorBox message={error} />}
 
-        <Button type="submit" className="w-full py-3" loading={saving}>
+        <Button type="submit" className="h-10 w-full" loading={saving}>
           Crear cuenta de empresa
         </Button>
       </form>

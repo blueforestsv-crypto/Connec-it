@@ -1,28 +1,13 @@
 "use client";
 
-import Link from "next/link";
 import { useParams } from "next/navigation";
-import {
-  ArrowLeft,
-  Award,
-  Briefcase,
-  ExternalLink,
-  FileText,
-  FolderGit2,
-  GraduationCap,
-  HeartHandshake,
-  Languages,
-  Lock,
-  Mail,
-  MessageSquare,
-  Phone,
-} from "lucide-react";
-import type { LucideIcon } from "lucide-react";
+import { ExternalLink, FileText, Lock, Mail, MessageSquare, Phone } from "lucide-react";
 
 import { ApplicantList, openCv } from "@/components/applicants";
 import { DashboardLayout } from "@/components/layout/DashboardLayout";
 import {
   Avatar,
+  BackLink,
   Button,
   ButtonLink,
   Card,
@@ -43,13 +28,13 @@ export default function CandidatoPage() {
   );
 }
 
-const KINDS: Record<string, { label: string; icon: LucideIcon }> = {
-  experience: { label: "Experiencia", icon: Briefcase },
-  education: { label: "Formación", icon: GraduationCap },
-  certification: { label: "Certificaciones", icon: Award },
-  project: { label: "Proyectos", icon: FolderGit2 },
-  language: { label: "Idiomas", icon: Languages },
-  volunteer: { label: "Voluntariado", icon: HeartHandshake },
+const KINDS: Record<string, string> = {
+  experience: "Experiencia",
+  education: "Formación",
+  certification: "Certificaciones",
+  project: "Proyectos",
+  language: "Idiomas",
+  volunteer: "Voluntariado",
 };
 
 function period(entry: ProfileEntry) {
@@ -71,15 +56,13 @@ function Candidato() {
   }, id);
   const profile = data?.profile ?? null;
   const applications = data?.applications ?? [];
-  const setApplications = (update: (list: Application[]) => Application[]) =>
-    setData((d) => d && { ...d, applications: update(d.applications) });
 
   if (error && !profile) return <ErrorBox message={error} onRetry={reload} />;
 
   if (!profile) {
     return (
       <div className="space-y-4">
-        <Skeleton className="h-40" />
+        <Skeleton className="h-28" />
         <Skeleton className="h-64" />
       </div>
     );
@@ -90,164 +73,181 @@ function Candidato() {
     .map((kind) => ({ kind, items: profile.entries.filter((e) => e.kind === kind) }))
     .filter((group) => group.items.length > 0);
   const canMessage = profile.contact_status === "accepted" || profile.accepts_messages;
+  const skills =
+    profile.skill_details.length > 0
+      ? profile.skill_details
+      : profile.skills.map((s) => ({ name: s, count: 0 }));
 
   return (
     <>
-      <Link
-        href="/candidatos"
-        className="mb-5 inline-flex items-center gap-2 text-sm text-slate-400 hover:text-white"
-      >
-        <ArrowLeft className="h-4 w-4" /> Buscar talento
-      </Link>
+      <div className="mb-3">
+        <BackLink href="/candidatos">Buscar talento</BackLink>
+      </div>
 
-      <Card className="mb-6">
-        <div className="flex flex-col gap-5 md:flex-row md:items-center">
-          <Avatar name={name} photo={profile.profile_image_base64 ?? profile.avatar_url} size={88} />
-          <div className="min-w-0 flex-1">
-            <h1 className="text-2xl font-bold">{name}</h1>
-            {profile.headline && <p className="mt-1 text-slate-300">{profile.headline}</p>}
-            <p className="mt-1 text-sm text-slate-400">
-              {[profile.career, profile.academic_cycle, profile.university]
-                .filter(Boolean)
-                .join(" · ")}
-            </p>
-            <div className="mt-3 flex flex-wrap gap-x-4 gap-y-1 text-sm text-slate-400">
-              {profile.email && (
-                <a href={`mailto:${profile.email}`} className="flex items-center gap-1.5 hover:text-white">
-                  <Mail className="h-4 w-4" /> {profile.email}
-                </a>
-              )}
-              {profile.phone && (
-                <span className="flex items-center gap-1.5">
-                  <Phone className="h-4 w-4" /> {profile.phone}
-                </span>
-              )}
-              {profile.portfolio_url && (
-                <a
-                  href={profile.portfolio_url}
-                  target="_blank"
-                  rel="noreferrer"
-                  className="flex items-center gap-1.5 hover:text-white"
-                >
-                  <ExternalLink className="h-4 w-4" /> Portafolio
-                </a>
-              )}
-            </div>
-          </div>
-          <div className="flex flex-wrap gap-2">
-            {profile.has_cv && (
-              <Button variant="secondary" onClick={() => openCv(profile.user_id)}>
-                <FileText className="h-4 w-4" /> Ver CV
-              </Button>
+      <header className="mb-8 flex flex-col gap-5 md:flex-row md:items-center">
+        <Avatar
+          name={name}
+          photo={profile.profile_image_base64 ?? profile.avatar_url}
+          size={76}
+        />
+        <div className="min-w-0 flex-1">
+          <h1 className="font-display text-[38px] leading-[1.05]">{name}</h1>
+          <p className="mt-1 text-[15px] text-muted">
+            {profile.headline ||
+              [profile.career, profile.university].filter(Boolean).join(" · ")}
+          </p>
+          <div className="mt-2 flex flex-wrap gap-x-4 gap-y-1 text-[13px] text-muted">
+            {profile.email && (
+              <a href={`mailto:${profile.email}`} className="flex items-center gap-1.5 hover:text-ink">
+                <Mail className="h-3.5 w-3.5" /> {profile.email}
+              </a>
             )}
-            {canMessage && (
-              <ButtonLink href={`/mensajes?contacto=${profile.user_id}`}>
-                <MessageSquare className="h-4 w-4" /> Enviar mensaje
-              </ButtonLink>
+            {profile.phone && (
+              <span className="flex items-center gap-1.5">
+                <Phone className="h-3.5 w-3.5" /> {profile.phone}
+              </span>
+            )}
+            {profile.portfolio_url && (
+              <a
+                href={profile.portfolio_url}
+                target="_blank"
+                rel="noreferrer"
+                className="flex items-center gap-1.5 hover:text-ink"
+              >
+                <ExternalLink className="h-3.5 w-3.5" /> Portafolio
+              </a>
             )}
           </div>
         </div>
-      </Card>
+        <div className="flex flex-wrap gap-2">
+          {profile.has_cv && (
+            <Button variant="secondary" onClick={() => openCv(profile.user_id)}>
+              <FileText className="h-4 w-4" /> Ver CV
+            </Button>
+          )}
+          {canMessage && (
+            <ButtonLink href={`/mensajes?contacto=${profile.user_id}`}>
+              <MessageSquare className="h-4 w-4" /> Escribir
+            </ButtonLink>
+          )}
+        </div>
+      </header>
 
       {profile.limited && (
         <div className="mb-6">
-          <Notice tone="amber">
+          <Notice tone="warn">
             <span className="inline-flex items-center gap-2">
-              <Lock className="h-4 w-4" /> Perfil privado: solo sus contactos ven
-              su información completa.
+              <Lock className="h-4 w-4" /> Perfil privado: solo sus contactos ven su
+              información completa.
             </span>
           </Notice>
         </div>
       )}
 
       {applications.length > 0 && (
-        <section className="mb-6">
-          <h2 className="mb-3 text-lg font-semibold">Sus postulaciones a tu empresa</h2>
+        <section className="mb-8">
+          <h2 className="mb-3 font-display text-[24px]">Sus postulaciones a tu empresa</h2>
           <ApplicantList
             applications={applications}
             onChange={(updated) =>
-              setApplications((list) => list.map((a) => (a.id === updated.id ? updated : a)))
+              setData(
+                (d) =>
+                  d && {
+                    ...d,
+                    applications: d.applications.map((a) => (a.id === updated.id ? updated : a)),
+                  }
+              )
             }
           />
         </section>
       )}
 
       {!canMessage && applications.length === 0 && !profile.limited && (
-        <div className="mb-6">
-          <Notice>
-            Para escribirle, invítala a postularse a una de tus vacantes: así
-            podrás contactarla desde Postulaciones.
-          </Notice>
-        </div>
+        <p className="mb-6 text-[13px] text-muted">
+          Para escribirle, invítala a postularse a una de tus vacantes; así podrás
+          contactarla desde Postulaciones.
+        </p>
       )}
 
-      <div className="grid gap-6 xl:grid-cols-[1fr_320px]">
-        <div className="space-y-6">
+      <div className="grid gap-6 lg:grid-cols-[1fr_280px] [&>*]:min-w-0">
+        <Card className="divide-y divide-line">
           {profile.bio && (
-            <Card>
-              <h2 className="mb-2 font-semibold">Sobre mí</h2>
-              <p className="whitespace-pre-line text-sm leading-7 text-slate-300">
-                {profile.bio}
-              </p>
-            </Card>
+            <section className="px-6 py-5">
+              <h2 className="mb-2 text-[13px] font-medium text-muted">Sobre mí</h2>
+              <p className="whitespace-pre-line text-[14px] leading-6">{profile.bio}</p>
+            </section>
           )}
-
-          {grouped.map(({ kind, items }) => {
-            const { label, icon: Icon } = KINDS[kind];
-            return (
-              <Card key={kind}>
-                <h2 className="mb-4 flex items-center gap-2 font-semibold">
-                  <Icon className="h-5 w-5 text-emerald-400" /> {label}
-                </h2>
-                <ol className="space-y-4">
-                  {items.map((entry) => (
-                    <li key={entry.id} className="border-l-2 border-white/10 pl-4">
-                      <p className="font-medium">{entry.title}</p>
-                      <p className="text-sm text-slate-400">
-                        {[entry.organization, period(entry)].filter(Boolean).join(" · ")}
-                      </p>
+          {grouped.map(({ kind, items }) => (
+            <section key={kind} className="px-6 py-5">
+              <h2 className="mb-3 text-[13px] font-medium text-muted">{KINDS[kind]}</h2>
+              <ol className="space-y-4">
+                {items.map((entry) => (
+                  <li key={entry.id} className="grid gap-1 sm:grid-cols-[140px_1fr] sm:gap-4">
+                    <p className="text-[13px] text-subtle">{period(entry)}</p>
+                    <div>
+                      <p className="text-[14px] font-medium">{entry.title}</p>
+                      {entry.organization && (
+                        <p className="text-[13px] text-muted">{entry.organization}</p>
+                      )}
                       {entry.description && (
-                        <p className="mt-1 whitespace-pre-line text-sm text-slate-300">
+                        <p className="mt-1 whitespace-pre-line text-[14px] leading-6 text-muted">
                           {entry.description}
                         </p>
                       )}
-                    </li>
-                  ))}
-                </ol>
-              </Card>
-            );
-          })}
+                    </div>
+                  </li>
+                ))}
+              </ol>
+            </section>
+          ))}
+          {!profile.bio && grouped.length === 0 && (
+            <p className="px-6 py-8 text-center text-[14px] text-muted">
+              {profile.limited
+                ? "La trayectoria es visible solo para sus contactos."
+                : "Esta persona aún no ha llenado su trayectoria."}
+            </p>
+          )}
+        </Card>
 
-          {!profile.bio && grouped.length === 0 && !profile.limited && (
-            <Card>
-              <p className="text-sm text-slate-400">
-                Esta persona aún no ha llenado su trayectoria.
-              </p>
+        <div className="space-y-6">
+          <Card className="p-5">
+            <h2 className="mb-3 text-[13px] font-medium text-muted">Estudios</h2>
+            <dl className="space-y-2 text-[14px]">
+              {[
+                ["Carrera", profile.career],
+                ["Universidad", profile.university],
+                ["Nivel", profile.academic_level],
+                ["Ciclo", profile.academic_cycle],
+              ]
+                .filter(([, value]) => value)
+                .map(([label, value]) => (
+                  <div key={label}>
+                    <dt className="text-[12px] text-subtle">{label}</dt>
+                    <dd>{value}</dd>
+                  </div>
+                ))}
+            </dl>
+          </Card>
+
+          {skills.length > 0 && (
+            <Card className="p-5">
+              <h2 className="mb-3 text-[13px] font-medium text-muted">Habilidades</h2>
+              <div className="flex flex-wrap gap-1.5">
+                {skills.map((skill) => (
+                  <Pill key={skill.name} tone={skill.count > 0 ? "go" : "neutral"}>
+                    {skill.name}
+                    {skill.count > 0 && <span className="tabular opacity-70">{skill.count}</span>}
+                  </Pill>
+                ))}
+              </div>
+              {skills.some((s) => s.count > 0) && (
+                <p className="mt-3 text-[12px] text-subtle">
+                  El número es cuántos contactos validaron la habilidad.
+                </p>
+              )}
             </Card>
           )}
         </div>
-
-        {(profile.skill_details.length > 0 || profile.skills.length > 0) && (
-          <Card className="h-fit">
-            <h2 className="mb-3 font-semibold">Habilidades</h2>
-            <div className="flex flex-wrap gap-2">
-              {(profile.skill_details.length > 0
-                ? profile.skill_details
-                : profile.skills.map((s) => ({ name: s, count: 0 }))
-              ).map((skill) => (
-                <Pill key={skill.name} tone={skill.count > 0 ? "emerald" : "slate"}>
-                  {skill.name}
-                  {skill.count > 0 && <span className="opacity-70">· {skill.count}</span>}
-                </Pill>
-              ))}
-            </div>
-            {profile.skill_details.some((s) => s.count > 0) && (
-              <p className="mt-3 text-xs text-slate-500">
-                El número indica cuántos contactos validaron la habilidad.
-              </p>
-            )}
-          </Card>
-        )}
       </div>
     </>
   );
