@@ -154,7 +154,7 @@ function EmpresaForm({
         </div>
       )}
 
-      <div className="grid gap-6 lg:grid-cols-[1fr_300px] [&>*]:min-w-0">
+      <div className="grid gap-6 xl:grid-cols-[1fr_18.75rem] [&>*]:min-w-0">
         <Card className="divide-y divide-line">
           <Row title="Identidad" hint="El nombre aparece en el feed, el chat y tus vacantes.">
             <div className="flex items-center gap-3">
@@ -265,7 +265,7 @@ function Row({
   children: ReactNode;
 }) {
   return (
-    <section className="grid gap-4 px-6 py-6 md:grid-cols-[200px_1fr]">
+    <section className="grid gap-4 px-6 py-6 md:grid-cols-[12.5rem_1fr]">
       <div>
         <h2 className="text-[0.875rem] font-semibold">{title}</h2>
         <p className="mt-1 text-[0.8125rem] leading-5 text-muted">{hint}</p>

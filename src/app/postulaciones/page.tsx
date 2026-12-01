@@ -81,7 +81,7 @@ function Postulaciones() {
         />
       </div>
 
-      <div className="mb-4 grid gap-2 sm:grid-cols-[1fr_260px]">
+      <div className="mb-4 grid gap-2 sm:grid-cols-[1fr_16.25rem]">
         <SearchInput value={query} onChange={setQuery} placeholder="Buscar por nombre" />
         <Select value={offer} onChange={(e) => setOffer(e.target.value)} aria-label="Vacante">
           <option value="">Todas las vacantes</option>

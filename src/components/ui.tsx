@@ -491,7 +491,7 @@ export function Avatar({
 // FORMULARIOS
 // =====================================================
 const FIELD =
-  "w-full rounded-md border border-line-strong bg-surface px-3 py-2 text-[0.875rem] text-ink placeholder:text-subtle outline-none transition focus:border-brand focus:ring-[3px] focus:ring-brand/15";
+  "w-full rounded-md border border-line-strong bg-surface px-3 py-2 text-[0.875rem] text-ink placeholder:text-subtle outline-none transition focus:border-brand focus:ring-[0.1875rem] focus:ring-brand/15";
 
 export function Label({ children, hint }: { children: ReactNode; hint?: string }) {
   return (

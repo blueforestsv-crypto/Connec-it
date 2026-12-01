@@ -8,6 +8,7 @@ import { DashboardLayout } from "@/components/layout/DashboardLayout";
 import {
   Button,
   ButtonLink,
+  Card,
   EmptyState,
   ErrorBox,
   PageHeader,
@@ -126,6 +127,59 @@ function Vacantes() {
           }
         />
       ) : (
+        <>
+        {/* Pantallas angostas: tarjetas. */}
+        <ul className="space-y-2 xl:hidden">
+          {visible.map((offer) => (
+            <li key={offer.id}>
+              <Card className="p-4">
+                <div className="flex items-start justify-between gap-3">
+                  <div className="min-w-0">
+                    <Link href={`/vacantes/${offer.id}`} className="font-medium hover:underline">
+                      {offer.title}
+                    </Link>
+                    <p className="text-[0.75rem] text-subtle">
+                      {[
+                        OFFER_TYPES[offer.type] ?? offer.type,
+                        offer.modality && (MODALITIES[offer.modality] ?? offer.modality),
+                        offer.location,
+                      ]
+                        .filter(Boolean)
+                        .join(" · ")}
+                    </p>
+                  </div>
+                  {offer.is_closed ? <Pill>Cerrada</Pill> : <Pill tone="go">Abierta</Pill>}
+                </div>
+                <div className="mt-3 flex flex-wrap items-center gap-x-4 gap-y-2 text-[0.8125rem] text-muted">
+                  <span>
+                    <span className="tabular font-mono font-semibold text-ink">{offer.applicants}</span>{" "}
+                    postulantes
+                  </span>
+                  {offer.new_applicants > 0 && (
+                    <span className="text-brand">
+                      <span className="tabular font-mono font-semibold">{offer.new_applicants}</span> nuevas
+                    </span>
+                  )}
+                  <span className="font-mono text-[0.75rem] text-subtle">
+                    {shortDate(offer.created_at)}
+                  </span>
+                  <Button
+                    size="sm"
+                    className="ml-auto"
+                    variant={offer.is_closed ? "secondary" : "danger"}
+                    loading={busy === offer.id}
+                    onClick={() => toggle(offer)}
+                  >
+                    {offer.is_closed ? "Reabrir" : "Cerrar"}
+                  </Button>
+                </div>
+              </Card>
+            </li>
+          ))}
+        </ul>
+
+        {/* Pantallas anchas: tabla. */}
+        <div className="hidden xl:block">
         <Table>
           <thead>
             <tr>
@@ -182,6 +236,8 @@ function Vacantes() {
             ))}
           </tbody>
         </Table>
+        </div>
+        </>
       )}
     </>
   );

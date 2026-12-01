@@ -100,6 +100,85 @@ export function ApplicantList({
   return (
     <>
       {error && <p className="mb-3 text-[0.8125rem] text-danger">{error}</p>}
+
+      {/* Pantallas angostas: una tarjeta por persona (sin deslizar de lado). */}
+      <ul className="space-y-2 xl:hidden">
+        {applications.map((application) => {
+          const name = fullName(application.student);
+          const open = expanded === application.id;
+          return (
+            <li
+              key={application.id}
+              className="rounded-lg border border-line bg-surface p-4 shadow-[0_1px_2px_rgba(11,26,51,0.04)]"
+            >
+              <div className="flex items-start gap-3">
+                <Avatar name={name} photo={application.student?.profile_image_base64} />
+                <div className="min-w-0 flex-1">
+                  <Link
+                    href={`/candidatos/${application.student_id}`}
+                    className="font-medium hover:underline"
+                  >
+                    {name}
+                  </Link>
+                  <p className="truncate text-[0.75rem] text-subtle">
+                    {studyLine(application) || "Estudiante"}
+                  </p>
+                  {showOffer && application.publication && (
+                    <Link
+                      href={`/vacantes/${application.publication_id}`}
+                      className="mt-0.5 block truncate text-[0.8125rem] text-muted hover:text-brand"
+                    >
+                      {application.publication.title}
+                    </Link>
+                  )}
+                </div>
+                <span className="shrink-0 whitespace-nowrap font-mono text-[0.6875rem] text-subtle">
+                  {timeAgo(application.created_at)}
+                </span>
+              </div>
+              <div className="mt-3 flex flex-wrap items-center gap-2">
+                <StatusSelect
+                  value={application.status}
+                  onChange={(status) => changeStatus(application, status)}
+                  disabled={busy === application.id}
+                />
+                <div className="ml-auto flex gap-1.5">
+                  {application.cv_url && (
+                    <Button
+                      size="sm"
+                      variant="secondary"
+                      onClick={() => openCv(application.student_id)}
+                    >
+                      <FileText className="h-3.5 w-3.5" /> CV
+                    </Button>
+                  )}
+                  <Button size="sm" variant="secondary" onClick={() => setContacting(application)}>
+                    <MessageSquare className="h-3.5 w-3.5" /> Escribir
+                  </Button>
+                </div>
+              </div>
+              {application.cover_message && (
+                <div className="mt-3 border-t border-line pt-2">
+                  <button
+                    onClick={() => setExpanded(open ? null : application.id)}
+                    className="text-[0.8125rem] text-brand hover:underline"
+                  >
+                    {open ? "Ocultar carta" : "Ver carta de presentación"}
+                  </button>
+                  {open && (
+                    <p className="mt-2 whitespace-pre-line text-[0.875rem] leading-6 text-muted">
+                      {application.cover_message}
+                    </p>
+                  )}
+                </div>
+              )}
+            </li>
+          );
+        })}
+      </ul>
+
+      {/* Pantallas anchas: tabla. */}
+      <div className="hidden xl:block">
       <Table>
         <thead>
           <tr>
@@ -199,6 +278,7 @@ export function ApplicantList({
           })}
         </tbody>
       </Table>
+      </div>
       {contacting && (
         <ContactDialog
           application={contacting}

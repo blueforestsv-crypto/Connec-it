@@ -33,18 +33,23 @@ export default function WelcomePage() {
               alt="Connect It"
               width={84}
               height={49}
-              className="h-12 w-auto"
+              className="h-9 w-auto sm:h-12"
               priority
             />
-            <span className="text-[1.25rem] font-semibold tracking-tight">Connect It</span>
+            <span className="hidden whitespace-nowrap text-[1.25rem] font-semibold tracking-tight sm:inline">
+              Connect It
+            </span>
           </Link>
           <nav className="flex items-center gap-2 text-[0.875rem]">
-            <Link href="/login" className="rounded-md px-3 py-1.5 text-white/70 hover:text-white">
+            <Link
+              href="/login"
+              className="whitespace-nowrap rounded-md px-2 py-1.5 text-white/70 hover:text-white sm:px-3"
+            >
               Iniciar sesión
             </Link>
             <Link
               href="/registro"
-              className="rounded-md bg-brand px-4 py-2 font-medium text-white hover:bg-brand-hover"
+              className="whitespace-nowrap rounded-md bg-brand px-3 py-2 font-medium text-white hover:bg-brand-hover sm:px-4"
             >
               Crear cuenta
             </Link>

@@ -169,7 +169,7 @@ function Candidato() {
         </p>
       )}
 
-      <div className="grid gap-6 lg:grid-cols-[1fr_280px] [&>*]:min-w-0">
+      <div className="grid gap-6 lg:grid-cols-[1fr_17.5rem] [&>*]:min-w-0">
         <Card className="divide-y divide-line">
           {profile.bio && (
             <section className="px-6 py-5">
@@ -182,7 +182,7 @@ function Candidato() {
               <h2 className="mb-3 text-[0.8125rem] font-medium text-muted">{KINDS[kind]}</h2>
               <ol className="space-y-4">
                 {items.map((entry) => (
-                  <li key={entry.id} className="grid gap-1 sm:grid-cols-[140px_1fr] sm:gap-4">
+                  <li key={entry.id} className="grid gap-1 sm:grid-cols-[8.75rem_1fr] sm:gap-4">
                     <p className="text-[0.8125rem] text-subtle">{period(entry)}</p>
                     <div>
                       <p className="text-[0.875rem] font-medium">{entry.title}</p>

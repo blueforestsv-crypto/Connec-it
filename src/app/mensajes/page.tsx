@@ -109,6 +109,9 @@ export default function MensajesPage() {
 
   const [errorMessage, setErrorMessage] = useState("");
 
+  // Pantallas angostas (bajo 1280 px): lista o chat, como en WhatsApp.
+  const [mobileChat, setMobileChat] = useState(false);
+
   // Postulaciones recibidas: etapa real de cada contacto en el proceso.
   const { data: received, setData: setReceived } = useResource(() =>
     apiGet<Application[]>("/applications/received")
@@ -167,6 +170,7 @@ export default function MensajesPage() {
       if (wanted && !activeContactIdRef.current) {
         activeContactIdRef.current = wanted;
         setSelectedContactId(wanted);
+        setMobileChat(true);
       } else if (!activeContactIdRef.current && data.length > 0) {
         setSelectedContactId(data[0].contact.id);
       }
@@ -240,6 +244,7 @@ export default function MensajesPage() {
   }
 
   function handleSelectConversation(contactId: string) {
+    setMobileChat(true);
     if (contactId === selectedContactId) return;
 
     // La carga de mensajes la dispara el useEffect de selectedContactId.
@@ -345,8 +350,12 @@ export default function MensajesPage() {
         </div>
       )}
 
-      <section className="grid min-h-[42.5rem] gap-6 xl:grid-cols-[0.85fr_1.4fr_0.75fr] [&>*]:min-w-0">
-        <aside className="rounded-lg border border-line bg-surface p-4">
+      <section className="grid gap-6 xl:min-h-[42.5rem] xl:grid-cols-[0.85fr_1.4fr_0.75fr] [&>*]:min-w-0">
+        <aside
+          className={`rounded-lg border border-line bg-surface p-4 xl:block ${
+            mobileChat ? "hidden" : ""
+          }`}
+        >
           <div className="mb-4">
             <input
               placeholder="Buscar conversación"
@@ -435,7 +444,11 @@ export default function MensajesPage() {
           )}
         </aside>
 
-        <section className="flex rounded-lg border border-line bg-surface">
+        <section
+          className={`min-h-[70vh] rounded-lg border border-line bg-surface xl:flex xl:min-h-0 ${
+            mobileChat ? "flex" : "hidden"
+          }`}
+        >
           <div className="flex w-full flex-col">
             {!selectedConversation && (
               <div className="flex flex-1 items-center justify-center p-8 text-center">
@@ -453,6 +466,13 @@ export default function MensajesPage() {
             {selectedConversation && (
               <>
                 <div className="border-b border-line p-5">
+                  <button
+                    type="button"
+                    onClick={() => setMobileChat(false)}
+                    className="mb-3 font-mono text-[0.75rem] text-subtle hover:text-brand xl:hidden"
+                  >
+                    <span className="text-go">←</span> Conversaciones
+                  </button>
                   <div className="flex flex-col gap-4 md:flex-row md:items-center md:justify-between">
                     <div className="flex items-center gap-4">
                       <div className="flex h-12 w-12 items-center justify-center rounded-full bg-brand-soft text-sm font-semibold text-brand">
@@ -562,7 +582,7 @@ export default function MensajesPage() {
           </div>
         </section>
 
-        <aside className="space-y-6">
+        <aside className={`space-y-6 xl:block ${mobileChat ? "" : "hidden"}`}>
           <article className="rounded-lg border border-line bg-surface p-5">
             <h2 className="text-lg font-semibold">Perfil rápido</h2>
 

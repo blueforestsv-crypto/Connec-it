@@ -79,7 +79,7 @@ export function DashboardLayout({ children }: { children: ReactNode }) {
               <p className="text-[0.9375rem] font-semibold">Connect It</p>
             </div>
 
-            <div className="mx-auto max-w-7xl px-4 py-6 sm:px-8 lg:px-10 lg:py-9">{children}</div>
+            <div className="mx-auto max-w-7xl px-4 py-6 sm:px-8 lg:px-10 lg:py-9 min-[2200px]:max-w-[100rem]">{children}</div>
           </section>
         </div>
       </main>

@@ -54,7 +54,7 @@ function Section({
   children: ReactNode;
 }) {
   return (
-    <section className="grid gap-4 border-b border-line px-6 py-6 last:border-0 md:grid-cols-[200px_1fr]">
+    <section className="grid gap-4 border-b border-line px-6 py-6 last:border-0 md:grid-cols-[12.5rem_1fr]">
       <div>
         <h2 className="text-[0.875rem] font-semibold">{title}</h2>
         {hint && <p className="mt-1 text-[0.8125rem] leading-5 text-muted">{hint}</p>}
@@ -112,7 +112,7 @@ function NuevaVacante() {
         description="Se publica en Empleos de Connect Do y avisa a quienes tengan alertas de empleo parecidas."
       />
 
-      <div className="grid gap-6 xl:grid-cols-[1fr_340px] [&>*]:min-w-0">
+      <div className="grid gap-6 xl:grid-cols-[1fr_21.25rem] [&>*]:min-w-0">
         <Card>
           <Section title="El puesto" hint="Lo primero que verán los estudiantes.">
             <Input

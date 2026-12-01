@@ -118,7 +118,7 @@ function VacanteDetail() {
         </div>
       )}
 
-      <div className="grid gap-6 lg:grid-cols-[1fr_300px] [&>*]:min-w-0">
+      <div className="grid gap-6 xl:grid-cols-[1fr_18.75rem] [&>*]:min-w-0">
         <section className="min-w-0">
           <div className="mb-3 flex items-baseline justify-between">
             <h2 className="font-display text-[1.5rem]">Postulantes</h2>
