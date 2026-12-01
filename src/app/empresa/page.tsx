@@ -96,6 +96,7 @@ function EmpresaForm({
       // El servidor la guarda como foto de perfil (la ven la app y el chat).
       await apiPatch("/profiles/me", { avatar_url: uploaded.url });
       setPhoto(uploaded.url);
+      reload(); // el logo del menú lateral
     } catch (e) {
       setError(e instanceof Error ? e.message : "No se pudo cambiar el logo.");
     } finally {

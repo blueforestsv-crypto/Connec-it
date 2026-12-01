@@ -7,7 +7,7 @@ import { Building2, LogOut, Menu } from "lucide-react";
 
 import { Button, Input, Spinner } from "@/components/ui";
 import { apiGet, apiPut, hasSession, logout } from "@/lib/api";
-import type { Me } from "@/lib/types";
+import type { Me, MyProfile } from "@/lib/types";
 import { useResource } from "@/lib/useResource";
 import { Sidebar } from "./Sidebar";
 
@@ -25,13 +25,20 @@ export function useCompany() {
 export function DashboardLayout({ children }: { children: ReactNode }) {
   const [menuOpen, setMenuOpen] = useState(false);
   // Sin sesión: directo al login (la petición no se hace).
-  const { data: me, error, reload: load } = useResource(() =>
-    hasSession()
-      ? apiGet<Me>("/auth/me")
-      : new Promise<Me>(() => {
-          window.location.href = "/login";
-        })
-  );
+  const { data, error, reload: load } = useResource(async () => {
+    if (!hasSession()) {
+      return new Promise<{ me: Me; logo: string | null }>(() => {
+        window.location.href = "/login";
+      });
+    }
+    // El logo (foto de perfil) va aparte: si falla, el panel abre igual.
+    const [me, profile] = await Promise.all([
+      apiGet<Me>("/auth/me"),
+      apiGet<MyProfile>("/profiles/me").catch(() => null),
+    ]);
+    return { me, logo: profile?.profile_image_base64 ?? profile?.avatar_url ?? null };
+  });
+  const me = data?.me ?? null;
 
   if (!me) {
     return (
@@ -60,6 +67,7 @@ export function DashboardLayout({ children }: { children: ReactNode }) {
         <div className="flex min-h-screen">
           <Sidebar
             companyName={me.first_name}
+            logo={data?.logo ?? null}
             verified={me.company_verified}
             open={menuOpen}
             onClose={() => setMenuOpen(false)}

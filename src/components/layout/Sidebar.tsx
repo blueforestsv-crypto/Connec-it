@@ -18,7 +18,7 @@ import {
 } from "lucide-react";
 
 import { cx } from "@/components/ui";
-import { initials } from "@/lib/format";
+import { initials, photoUrl } from "@/lib/format";
 import { logout } from "@/lib/api";
 
 const SECTIONS = [
@@ -48,11 +48,13 @@ const SECTIONS = [
 
 export function Sidebar({
   companyName,
+  logo,
   verified,
   open,
   onClose,
 }: {
   companyName: string;
+  logo: string | null;
   verified: boolean;
   open: boolean;
   onClose: () => void;
@@ -144,9 +146,18 @@ export function Sidebar({
           onClick={onClose}
           className="flex items-center gap-2.5 rounded-md px-2 py-2 hover:bg-night-2"
         >
-          <span className="flex h-8 w-8 shrink-0 items-center justify-center rounded-md bg-night-2 font-mono text-[0.75rem] font-semibold text-go-bright ring-1 ring-night-line">
-            {initials(companyName)}
-          </span>
+          {photoUrl(logo) ? (
+            // eslint-disable-next-line @next/next/no-img-element -- logo en Cloudinary
+            <img
+              src={photoUrl(logo)!}
+              alt={companyName}
+              className="h-9 w-9 shrink-0 rounded-md bg-white object-cover ring-1 ring-night-line"
+            />
+          ) : (
+            <span className="flex h-9 w-9 shrink-0 items-center justify-center rounded-md bg-night-2 font-mono text-[0.75rem] font-semibold text-go-bright ring-1 ring-night-line">
+              {initials(companyName)}
+            </span>
+          )}
           <div className="min-w-0">
             <p className="flex items-center gap-1 truncate text-[0.8125rem] font-medium">
               {companyName}
