@@ -56,8 +56,8 @@ function Section({
   return (
     <section className="grid gap-4 border-b border-line px-6 py-6 last:border-0 md:grid-cols-[200px_1fr]">
       <div>
-        <h2 className="text-[14px] font-semibold">{title}</h2>
-        {hint && <p className="mt-1 text-[13px] leading-5 text-muted">{hint}</p>}
+        <h2 className="text-[0.875rem] font-semibold">{title}</h2>
+        {hint && <p className="mt-1 text-[0.8125rem] leading-5 text-muted">{hint}</p>}
       </div>
       <div className="space-y-4">{children}</div>
     </section>
@@ -200,13 +200,13 @@ function NuevaVacante() {
 
         {/* Así se verá en el feed de Connect Do */}
         <div className="xl:sticky xl:top-8 xl:h-fit">
-          <p className="mb-2 text-[13px] text-muted">Así se verá en Connect Do</p>
+          <p className="mb-2 text-[0.8125rem] text-muted">Así se verá en Connect Do</p>
           <Card className="p-4">
             <div className="flex items-center gap-2.5">
               <Avatar name={me.first_name} size={36} />
               <div>
-                <p className="text-[14px] font-semibold leading-tight">{me.first_name}</p>
-                <p className="text-[12px] text-subtle">Ahora</p>
+                <p className="text-[0.875rem] font-semibold leading-tight">{me.first_name}</p>
+                <p className="text-[0.75rem] text-subtle">Ahora</p>
               </div>
             </div>
             <div className="mt-3 flex flex-wrap gap-1.5">
@@ -214,13 +214,13 @@ function NuevaVacante() {
               <Pill>{MODALITIES[modality]}</Pill>
               {location.trim() && <Pill>{location.trim()}</Pill>}
             </div>
-            <p className="mt-3 text-[16px] font-semibold leading-snug">
+            <p className="mt-3 text-[1rem] font-semibold leading-snug">
               {title.trim() || <span className="text-subtle">Título de la vacante</span>}
             </p>
-            <p className="mt-1.5 line-clamp-[10] whitespace-pre-line text-[14px] leading-6 text-muted">
+            <p className="mt-1.5 line-clamp-[10] whitespace-pre-line text-[0.875rem] leading-6 text-muted">
               {fullText || "La descripción aparecerá aquí."}
             </p>
-            <div className="mt-4 rounded-md bg-brand py-2 text-center text-[14px] font-medium text-white">
+            <div className="mt-4 rounded-md bg-brand py-2 text-center text-[0.875rem] font-medium text-white">
               Postularme
             </div>
           </Card>

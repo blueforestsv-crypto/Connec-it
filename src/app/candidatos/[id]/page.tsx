@@ -91,12 +91,12 @@ function Candidato() {
           size={76}
         />
         <div className="min-w-0 flex-1">
-          <h1 className="font-display text-[38px] leading-[1.05]">{name}</h1>
-          <p className="mt-1 text-[15px] text-muted">
+          <h1 className="font-display text-[2.375rem] leading-[1.05]">{name}</h1>
+          <p className="mt-1 text-[0.9375rem] text-muted">
             {profile.headline ||
               [profile.career, profile.university].filter(Boolean).join(" · ")}
           </p>
-          <div className="mt-2 flex flex-wrap gap-x-4 gap-y-1 text-[13px] text-muted">
+          <div className="mt-2 flex flex-wrap gap-x-4 gap-y-1 text-[0.8125rem] text-muted">
             {profile.email && (
               <a href={`mailto:${profile.email}`} className="flex items-center gap-1.5 hover:text-ink">
                 <Mail className="h-3.5 w-3.5" /> {profile.email}
@@ -146,7 +146,7 @@ function Candidato() {
 
       {applications.length > 0 && (
         <section className="mb-8">
-          <h2 className="mb-3 font-display text-[24px]">Sus postulaciones a tu empresa</h2>
+          <h2 className="mb-3 font-display text-[1.5rem]">Sus postulaciones a tu empresa</h2>
           <ApplicantList
             applications={applications}
             onChange={(updated) =>
@@ -163,7 +163,7 @@ function Candidato() {
       )}
 
       {!canMessage && applications.length === 0 && !profile.limited && (
-        <p className="mb-6 text-[13px] text-muted">
+        <p className="mb-6 text-[0.8125rem] text-muted">
           Para escribirle, invítala a postularse a una de tus vacantes; así podrás
           contactarla desde Postulaciones.
         </p>
@@ -173,24 +173,24 @@ function Candidato() {
         <Card className="divide-y divide-line">
           {profile.bio && (
             <section className="px-6 py-5">
-              <h2 className="mb-2 text-[13px] font-medium text-muted">Sobre mí</h2>
-              <p className="whitespace-pre-line text-[14px] leading-6">{profile.bio}</p>
+              <h2 className="mb-2 text-[0.8125rem] font-medium text-muted">Sobre mí</h2>
+              <p className="whitespace-pre-line text-[0.875rem] leading-6">{profile.bio}</p>
             </section>
           )}
           {grouped.map(({ kind, items }) => (
             <section key={kind} className="px-6 py-5">
-              <h2 className="mb-3 text-[13px] font-medium text-muted">{KINDS[kind]}</h2>
+              <h2 className="mb-3 text-[0.8125rem] font-medium text-muted">{KINDS[kind]}</h2>
               <ol className="space-y-4">
                 {items.map((entry) => (
                   <li key={entry.id} className="grid gap-1 sm:grid-cols-[140px_1fr] sm:gap-4">
-                    <p className="text-[13px] text-subtle">{period(entry)}</p>
+                    <p className="text-[0.8125rem] text-subtle">{period(entry)}</p>
                     <div>
-                      <p className="text-[14px] font-medium">{entry.title}</p>
+                      <p className="text-[0.875rem] font-medium">{entry.title}</p>
                       {entry.organization && (
-                        <p className="text-[13px] text-muted">{entry.organization}</p>
+                        <p className="text-[0.8125rem] text-muted">{entry.organization}</p>
                       )}
                       {entry.description && (
-                        <p className="mt-1 whitespace-pre-line text-[14px] leading-6 text-muted">
+                        <p className="mt-1 whitespace-pre-line text-[0.875rem] leading-6 text-muted">
                           {entry.description}
                         </p>
                       )}
@@ -201,7 +201,7 @@ function Candidato() {
             </section>
           ))}
           {!profile.bio && grouped.length === 0 && (
-            <p className="px-6 py-8 text-center text-[14px] text-muted">
+            <p className="px-6 py-8 text-center text-[0.875rem] text-muted">
               {profile.limited
                 ? "La trayectoria es visible solo para sus contactos."
                 : "Esta persona aún no ha llenado su trayectoria."}
@@ -211,8 +211,8 @@ function Candidato() {
 
         <div className="space-y-6">
           <Card className="p-5">
-            <h2 className="mb-3 text-[13px] font-medium text-muted">Estudios</h2>
-            <dl className="space-y-2 text-[14px]">
+            <h2 className="mb-3 text-[0.8125rem] font-medium text-muted">Estudios</h2>
+            <dl className="space-y-2 text-[0.875rem]">
               {[
                 ["Carrera", profile.career],
                 ["Universidad", profile.university],
@@ -222,7 +222,7 @@ function Candidato() {
                 .filter(([, value]) => value)
                 .map(([label, value]) => (
                   <div key={label}>
-                    <dt className="text-[12px] text-subtle">{label}</dt>
+                    <dt className="text-[0.75rem] text-subtle">{label}</dt>
                     <dd>{value}</dd>
                   </div>
                 ))}
@@ -231,7 +231,7 @@ function Candidato() {
 
           {skills.length > 0 && (
             <Card className="p-5">
-              <h2 className="mb-3 text-[13px] font-medium text-muted">Habilidades</h2>
+              <h2 className="mb-3 text-[0.8125rem] font-medium text-muted">Habilidades</h2>
               <div className="flex flex-wrap gap-1.5">
                 {skills.map((skill) => (
                   <Pill key={skill.name} tone={skill.count > 0 ? "go" : "neutral"}>
@@ -241,7 +241,7 @@ function Candidato() {
                 ))}
               </div>
               {skills.some((s) => s.count > 0) && (
-                <p className="mt-3 text-[12px] text-subtle">
+                <p className="mt-3 text-[0.75rem] text-subtle">
                   El número es cuántos contactos validaron la habilidad.
                 </p>
               )}

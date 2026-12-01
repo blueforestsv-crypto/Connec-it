@@ -19,18 +19,18 @@ export default function CampanasPage() {
       <Card className="divide-y divide-line">
         {IDEAS.map(([title, text], index) => (
           <div key={title} className="flex gap-5 px-6 py-5">
-            <span className="tabular font-display text-[28px] leading-none text-subtle">
+            <span className="tabular font-display text-[1.75rem] leading-none text-subtle">
               {index + 1}
             </span>
             <div>
-              <p className="text-[14px] font-semibold">{title}</p>
-              <p className="mt-0.5 text-[14px] text-muted">{text}</p>
+              <p className="text-[0.875rem] font-semibold">{title}</p>
+              <p className="mt-0.5 text-[0.875rem] text-muted">{text}</p>
             </div>
           </div>
         ))}
       </Card>
       <div className="mt-6 flex flex-col items-start gap-3 sm:flex-row sm:items-center sm:justify-between">
-        <p className="text-[14px] text-muted">
+        <p className="text-[0.875rem] text-muted">
           Mientras tanto, tus vacantes ya avisan a quienes tienen alertas de empleo parecidas.
         </p>
         <ButtonLink href="/vacantes/nueva" variant="secondary">

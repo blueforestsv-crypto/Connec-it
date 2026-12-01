@@ -159,7 +159,7 @@ function EmpresaForm({
           <Row title="Identidad" hint="El nombre aparece en el feed, el chat y tus vacantes.">
             <div className="flex items-center gap-3">
               <Avatar name={form.company_name || me.first_name} size={44} />
-              <p className="text-[13px] leading-5 text-muted">
+              <p className="text-[0.8125rem] leading-5 text-muted">
                 El logo es la foto de perfil de la cuenta; se cambia desde la app Connect Do.
               </p>
             </div>
@@ -215,22 +215,22 @@ function EmpresaForm({
         </Card>
 
         <Card className="h-fit p-5">
-          <h2 className="flex items-center gap-1.5 text-[14px] font-semibold">
+          <h2 className="flex items-center gap-1.5 text-[0.875rem] font-semibold">
             Verificación
             {verification === "verified" && <BadgeCheck className="h-4 w-4 text-brand" />}
           </h2>
           {verification === "verified" ? (
-            <p className="mt-2 text-[14px] leading-6 text-muted">
+            <p className="mt-2 text-[0.875rem] leading-6 text-muted">
               Tu empresa está verificada: los estudiantes ven la insignia azul junto
               a tu nombre.
             </p>
           ) : verification === "requested" ? (
-            <p className="mt-2 text-[14px] leading-6 text-muted">
+            <p className="mt-2 text-[0.875rem] leading-6 text-muted">
               Solicitud enviada. El equipo de Connect Do la revisará pronto.
             </p>
           ) : (
             <>
-              <p className="mt-2 text-[14px] leading-6 text-muted">
+              <p className="mt-2 text-[0.875rem] leading-6 text-muted">
                 La insignia azul genera confianza. Para pedirla necesitas
                 descripción, sitio web y logo.
               </p>
@@ -245,7 +245,7 @@ function EmpresaForm({
             </>
           )}
           {verification !== "verified" && (
-            <p className="mt-3 text-[12px] text-subtle">
+            <p className="mt-3 text-[0.75rem] text-subtle">
               Si cambias el nombre, la verificación se vuelve a revisar.
             </p>
           )}
@@ -267,8 +267,8 @@ function Row({
   return (
     <section className="grid gap-4 px-6 py-6 md:grid-cols-[200px_1fr]">
       <div>
-        <h2 className="text-[14px] font-semibold">{title}</h2>
-        <p className="mt-1 text-[13px] leading-5 text-muted">{hint}</p>
+        <h2 className="text-[0.875rem] font-semibold">{title}</h2>
+        <p className="mt-1 text-[0.8125rem] leading-5 text-muted">{hint}</p>
       </div>
       <div className="space-y-4">{children}</div>
     </section>

@@ -94,7 +94,7 @@ function Talento() {
             value={filters.skill}
             onChange={(e) => set("skill")(e.target.value)}
           />
-          <Button type="submit" loading={loading} className="h-[38px]">
+          <Button type="submit" loading={loading} className="h-[2.375rem]">
             <Search className="h-4 w-4" /> Buscar
           </Button>
         </form>
@@ -128,7 +128,7 @@ function Talento() {
         />
       ) : (
         <>
-          <p className="mb-2 text-[13px] text-muted">
+          <p className="mb-2 text-[0.8125rem] text-muted">
             {results.length} {results.length === 1 ? "persona" : "personas"}
             {hasFilters && (
               <button
@@ -153,11 +153,11 @@ function Talento() {
                     <div className="flex min-w-0 flex-1 items-center gap-3">
                       <Avatar name={person.name} photo={person.photo} size={40} />
                       <div className="min-w-0">
-                        <p className="flex items-center gap-2 text-[14px] font-medium">
+                        <p className="flex items-center gap-2 text-[0.875rem] font-medium">
                           {person.name}
                           {person.has_applied && <Pill tone="go">Se postuló</Pill>}
                         </p>
-                        <p className="truncate text-[13px] text-muted">
+                        <p className="truncate text-[0.8125rem] text-muted">
                           {[person.career, person.university].filter(Boolean).join(" · ") ||
                             person.headline ||
                             "Estudiante"}

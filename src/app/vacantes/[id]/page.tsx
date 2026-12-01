@@ -121,8 +121,8 @@ function VacanteDetail() {
       <div className="grid gap-6 lg:grid-cols-[1fr_300px] [&>*]:min-w-0">
         <section className="min-w-0">
           <div className="mb-3 flex items-baseline justify-between">
-            <h2 className="font-display text-[24px]">Postulantes</h2>
-            <span className="tabular text-[13px] text-muted">{applicants.length} en total</span>
+            <h2 className="font-display text-[1.5rem]">Postulantes</h2>
+            <span className="tabular text-[0.8125rem] text-muted">{applicants.length} en total</span>
           </div>
           {applicants.length > 0 && (
             <div className="mb-3 overflow-x-auto">
@@ -140,7 +140,7 @@ function VacanteDetail() {
               />
             </div>
           )}
-          {error && <p className="mb-3 text-[13px] text-danger">{error}</p>}
+          {error && <p className="mb-3 text-[0.8125rem] text-danger">{error}</p>}
           {visible.length === 0 ? (
             <EmptyState
               title={applicants.length === 0 ? "Aún nadie se postula" : "Nadie en esta etapa"}
@@ -168,8 +168,8 @@ function VacanteDetail() {
         </section>
 
         <Card className="h-fit p-5">
-          <h2 className="mb-3 text-[13px] font-medium text-muted">Descripción</h2>
-          <p className="whitespace-pre-line text-[14px] leading-6 text-ink">
+          <h2 className="mb-3 text-[0.8125rem] font-medium text-muted">Descripción</h2>
+          <p className="whitespace-pre-line text-[0.875rem] leading-6 text-ink">
             {offer.description}
           </p>
         </Card>

@@ -98,7 +98,7 @@ export default function RegistroPage() {
       }
     >
       <form onSubmit={submit} className="space-y-4">
-        <p className="text-[14px] font-semibold">La empresa</p>
+        <p className="text-[0.875rem] font-semibold">La empresa</p>
         <Input
           label="Nombre de la empresa"
           placeholder="Ej.: Grupo Empresarial ABC"
@@ -129,7 +129,7 @@ export default function RegistroPage() {
           </Select>
         </div>
 
-        <p className="border-t border-line pt-5 text-[14px] font-semibold">Quién administra la cuenta</p>
+        <p className="border-t border-line pt-5 text-[0.875rem] font-semibold">Quién administra la cuenta</p>
         <div className="grid gap-4 sm:grid-cols-2">
           <Input
             label="Nombre"

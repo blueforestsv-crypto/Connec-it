@@ -98,7 +98,7 @@ function Pipeline() {
         <Skeleton className="h-96" />
       ) : (
         <div className="-mx-4 overflow-x-auto px-4 pb-4 sm:-mx-8 sm:px-8 lg:-mx-10 lg:px-10">
-          <div className="grid auto-cols-[248px] grid-flow-col gap-3">
+          <div className="grid auto-cols-[15.5rem] grid-flow-col gap-3">
             {STATUS_ORDER.map((status) => {
               const cards = visible.filter((a) => a.status === status);
               return (
@@ -117,14 +117,14 @@ function Pipeline() {
                     if (id) move(id, status);
                   }}
                   className={cx(
-                    "flex min-h-[460px] flex-col rounded-lg bg-sunken/70 p-2 transition-colors",
+                    "flex min-h-[28.75rem] flex-col rounded-lg bg-sunken/70 p-2 transition-colors",
                     over === status && "bg-brand-soft ring-1 ring-brand/30"
                   )}
                 >
                   <header className="flex items-center gap-2 px-2 pb-2 pt-1">
                     <span className={cx("h-2 w-2 rounded-full", STATUS_STYLES[status].dot)} />
-                    <h2 className="text-[13px] font-semibold">{STATUS_LABELS[status]}</h2>
-                    <span className="tabular ml-auto text-[12px] text-subtle">{cards.length}</span>
+                    <h2 className="text-[0.8125rem] font-semibold">{STATUS_LABELS[status]}</h2>
+                    <span className="tabular ml-auto text-[0.75rem] text-subtle">{cards.length}</span>
                   </header>
                   <div className="flex flex-1 flex-col gap-1.5">
                     {cards.map((application) => {
@@ -155,29 +155,31 @@ function Pipeline() {
                             />
                             <Link
                               href={`/candidatos/${application.student_id}`}
-                              className="truncate text-[13px] font-medium hover:underline"
+                              className="truncate text-[0.8125rem] font-medium hover:underline"
                             >
                               {name}
                             </Link>
                           </div>
-                          <p className="mt-1.5 truncate text-[12px] text-muted">
+                          <p className="mt-1.5 truncate text-[0.75rem] text-muted">
                             {application.publication?.title}
                           </p>
                           <div className="mt-2 flex items-center justify-between gap-2">
-                            <span className="whitespace-nowrap text-[11px] text-subtle">
+                            <span className="min-w-0 truncate text-[0.6875rem] text-subtle">
                               {timeAgo(application.created_at)}
                             </span>
                             {/* Para mover sin arrastrar (pantallas táctiles). */}
-                            <StatusSelect
-                              value={application.status}
-                              onChange={(next) => move(application.id, next)}
-                            />
+                            <div className="shrink-0">
+                              <StatusSelect
+                                value={application.status}
+                                onChange={(next) => move(application.id, next)}
+                              />
+                            </div>
                           </div>
                         </article>
                       );
                     })}
                     {cards.length === 0 && (
-                      <p className="flex flex-1 items-center justify-center rounded-md border border-dashed border-line-strong text-[12px] text-subtle">
+                      <p className="flex flex-1 items-center justify-center rounded-md border border-dashed border-line-strong text-[0.75rem] text-subtle">
                         Suelta aquí
                       </p>
                     )}

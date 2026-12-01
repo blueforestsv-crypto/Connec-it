@@ -345,12 +345,12 @@ export default function MensajesPage() {
         </div>
       )}
 
-      <section className="grid min-h-[680px] gap-6 xl:grid-cols-[0.85fr_1.4fr_0.75fr] [&>*]:min-w-0">
+      <section className="grid min-h-[42.5rem] gap-6 xl:grid-cols-[0.85fr_1.4fr_0.75fr] [&>*]:min-w-0">
         <aside className="rounded-lg border border-line bg-surface p-4">
           <div className="mb-4">
             <input
               placeholder="Buscar conversación"
-              className="w-full rounded-md border border-line bg-surface px-4 py-3 text-sm outline-none focus:border-brand focus:ring-[3px] focus:ring-brand/15 placeholder:text-subtle"
+              className="w-full rounded-md border border-line bg-surface px-4 py-3 text-sm outline-none focus:border-brand focus:ring-[0.1875rem] focus:ring-brand/15 placeholder:text-subtle"
             />
           </div>
 
@@ -544,7 +544,7 @@ export default function MensajesPage() {
                         }
                       }}
                       placeholder="Escribir mensaje..."
-                      className="flex-1 rounded-md border border-line bg-surface px-4 py-3 text-sm outline-none focus:border-brand focus:ring-[3px] focus:ring-brand/15 placeholder:text-subtle"
+                      className="flex-1 rounded-md border border-line bg-surface px-4 py-3 text-sm outline-none focus:border-brand focus:ring-[0.1875rem] focus:ring-brand/15 placeholder:text-subtle"
                     />
 
                     <button
@@ -587,16 +587,16 @@ export default function MensajesPage() {
                   );
                   return (
                     <div className="mt-5 rounded-md border border-line bg-canvas p-4">
-                      <p className="text-[12px] text-subtle">Etapa en tu proceso</p>
+                      <p className="text-[0.75rem] text-subtle">Etapa en tu proceso</p>
                       {application ? (
                         <div className="mt-1.5 flex flex-wrap items-center gap-2">
                           <StatusBadge status={application.status} />
-                          <span className="truncate text-[13px] text-muted">
+                          <span className="truncate text-[0.8125rem] text-muted">
                             {application.publication?.title}
                           </span>
                         </div>
                       ) : (
-                        <p className="mt-1 text-[14px] text-muted">
+                        <p className="mt-1 text-[0.875rem] text-muted">
                           No se ha postulado a tus vacantes.
                         </p>
                       )}

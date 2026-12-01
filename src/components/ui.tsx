@@ -1,6 +1,7 @@
 "use client";
 
 import Link from "next/link";
+import { usePathname } from "next/navigation";
 import type {
   ComponentProps,
   InputHTMLAttributes,
@@ -17,22 +18,34 @@ export function cx(...classes: (string | false | null | undefined)[]) {
   return classes.filter(Boolean).join(" ");
 }
 
+/** Corchetes verdes del logo: [ texto ]. */
+export function Bracketed({ children, className }: { children: ReactNode; className?: string }) {
+  return (
+    <span className={cx("font-mono", className)}>
+      <span className="text-go-bright">[</span>
+      {children}
+      <span className="text-go-bright">]</span>
+    </span>
+  );
+}
+
 // =====================================================
 // BOTONES
 // =====================================================
 type Variant = "primary" | "secondary" | "ghost" | "danger";
 
 const VARIANTS: Record<Variant, string> = {
-  primary: "bg-brand text-white hover:bg-brand-hover",
+  primary:
+    "bg-brand text-white hover:bg-brand-hover shadow-[inset_0_1px_0_rgba(255,255,255,0.18),0_1px_2px_rgba(0,96,232,0.35)]",
   secondary:
-    "bg-surface text-ink border border-line-strong hover:bg-sunken shadow-[0_1px_0_rgba(0,0,0,0.03)]",
+    "bg-surface text-ink border border-line-strong hover:border-brand/40 hover:text-brand",
   ghost: "text-muted hover:bg-sunken hover:text-ink",
   danger: "bg-surface text-danger border border-line-strong hover:bg-danger-soft",
 };
 
 const SIZES = {
-  sm: "h-8 px-3 text-[13px]",
-  md: "h-9 px-3.5 text-sm",
+  sm: "h-8 px-3 text-[0.8125rem]",
+  md: "h-9 px-4 text-[0.875rem]",
 };
 
 export function Button({
@@ -87,7 +100,29 @@ export function ButtonLink({
 // =====================================================
 // ESTRUCTURA
 // =====================================================
-/** Título de página en serif, con acciones a la derecha. */
+/** Nombres en español para la ruta (las demás ya lo están). */
+const CRUMB_NAMES: Record<string, string> = { dashboard: "inicio", candidatos: "talento" };
+
+/** Ruta de la página en estilo consola: ~/vacantes/nueva */
+function PathCrumb() {
+  const pathname = usePathname();
+  const parts = pathname.split("/").filter(Boolean);
+  return (
+    <p className="font-mono text-[0.75rem] text-subtle">
+      <span className="text-go">~</span>
+      {parts.map((part, i) => (
+        <span key={i}>
+          <span className="text-go">/</span>
+          {/^[0-9a-f-]{36}$/.test(part)
+            ? part.slice(0, 8)
+            : (CRUMB_NAMES[part] ?? part)}
+        </span>
+      ))}
+    </p>
+  );
+}
+
+/** Título de página con su ruta y acciones a la derecha. */
 export function PageHeader({
   title,
   description,
@@ -101,14 +136,17 @@ export function PageHeader({
 }) {
   return (
     <header className="mb-7">
-      {back && <div className="mb-3">{back}</div>}
+      <div className="mb-2 flex items-center gap-3">
+        {back}
+        {!back && <PathCrumb />}
+      </div>
       <div className="flex flex-col gap-4 md:flex-row md:items-end md:justify-between">
         <div className="min-w-0">
-          <h1 className="font-display text-[34px] leading-[1.1] tracking-[-0.01em] text-ink">
-            {title}
-          </h1>
+          <h1 className="font-display text-[1.875rem] leading-tight text-ink">{title}</h1>
           {description && (
-            <p className="mt-2 max-w-2xl text-[14px] leading-6 text-muted">{description}</p>
+            <p className="mt-1.5 max-w-3xl text-[0.875rem] leading-6 text-muted">
+              {description}
+            </p>
           )}
         </div>
         {actions && <div className="flex shrink-0 flex-wrap gap-2">{actions}</div>}
@@ -119,8 +157,11 @@ export function PageHeader({
 
 export function BackLink({ href, children }: { href: string; children: ReactNode }) {
   return (
-    <Link href={href} className="text-[13px] text-muted hover:text-ink">
-      ← {children}
+    <Link
+      href={href}
+      className="font-mono text-[0.75rem] text-subtle hover:text-brand"
+    >
+      <span className="text-go">←</span> {children}
     </Link>
   );
 }
@@ -129,13 +170,17 @@ export function Card({ className, children, ...props }: ComponentProps<"div">) {
   return (
     <div
       {...props}
-      className={cx("rounded-lg border border-line bg-surface", className)}
+      className={cx(
+        "rounded-lg border border-line bg-surface shadow-[0_1px_2px_rgba(11,26,51,0.04)]",
+        className
+      )}
     >
       {children}
     </div>
   );
 }
 
+/** Encabezado de tarjeta con etiqueta técnica. */
 export function SectionTitle({
   children,
   action,
@@ -144,35 +189,48 @@ export function SectionTitle({
   action?: ReactNode;
 }) {
   return (
-    <div className="flex items-center justify-between gap-4 border-b border-line px-5 py-3.5">
-      <h2 className="text-[14px] font-semibold text-ink">{children}</h2>
+    <div className="flex items-center justify-between gap-4 border-b border-line px-5 py-3">
+      <h2 className="font-mono text-[0.75rem] font-medium uppercase tracking-[0.08em] text-muted">
+        {children}
+      </h2>
       {action}
     </div>
   );
 }
 
-/** Fila de cifras separadas por líneas (sin íconos decorativos). */
+/** Fila de cifras: etiqueta técnica y número monoespaciado. */
 export function StatStrip({
   items,
 }: {
-  items: { label: string; value: ReactNode; hint?: string }[];
+  items: { label: string; value: ReactNode; hint?: string; accent?: boolean }[];
 }) {
   return (
-    <Card className="grid grid-cols-2 divide-line lg:grid-cols-4 lg:divide-x">
+    <Card className="grid grid-cols-2 overflow-hidden lg:grid-cols-4">
       {items.map((item, index) => (
         <div
           key={item.label}
           className={cx(
-            "px-5 py-4",
+            "relative px-5 py-4",
             index > 1 && "border-t border-line lg:border-t-0",
-            index % 2 === 1 && "border-l border-line lg:border-l-0"
+            index % 2 === 1 && "border-l border-line",
+            index === 2 && "lg:border-l"
           )}
         >
-          <p className="text-[13px] text-muted">{item.label}</p>
-          <p className="tabular mt-1 font-display text-[40px] leading-none text-ink">
+          <p className="font-mono text-[0.6875rem] uppercase tracking-[0.08em] text-subtle">
+            {item.label}
+          </p>
+          <p
+            className={cx(
+              "tabular mt-2 font-mono text-[2.25rem] font-semibold leading-none tracking-tight",
+              item.accent ? "text-brand" : "text-ink"
+            )}
+          >
             {item.value}
           </p>
-          {item.hint && <p className="mt-2 text-[12px] text-subtle">{item.hint}</p>}
+          {item.hint && <p className="mt-2 text-[0.75rem] text-subtle">{item.hint}</p>}
+          {index === 0 && (
+            <span className="absolute inset-x-0 top-0 h-0.5 bg-gradient-to-r from-brand to-go-bright" />
+          )}
         </div>
       ))}
     </Card>
@@ -185,7 +243,7 @@ export function StatStrip({
 export function Table({ children }: { children: ReactNode }) {
   return (
     <Card className="overflow-x-auto">
-      <table className="w-full min-w-[720px] border-collapse text-left text-[14px]">
+      <table className="w-full min-w-[45rem] border-collapse text-left text-[0.875rem]">
         {children}
       </table>
     </Card>
@@ -196,7 +254,7 @@ export function Th({ children, className }: { children?: ReactNode; className?: 
   return (
     <th
       className={cx(
-        "border-b border-line bg-sunken/60 px-4 py-2.5 text-[12px] font-medium text-muted",
+        "border-b border-line bg-sunken/70 px-4 py-2.5 font-mono text-[0.6875rem] font-medium uppercase tracking-[0.08em] text-subtle",
         className
       )}
     >
@@ -226,21 +284,28 @@ export function Tabs<T extends string>({
   options: { value: T; label: string; count?: number }[];
 }) {
   return (
-    <div className="inline-flex rounded-md border border-line bg-sunken p-0.5">
+    <div className="inline-flex rounded-md border border-line bg-surface p-0.5">
       {options.map((option) => (
         <button
           key={option.value}
           onClick={() => onChange(option.value)}
           className={cx(
-            "rounded-[5px] px-3 py-1 text-[13px] font-medium transition-colors",
+            "rounded-[0.3125rem] px-3 py-1 text-[0.8125rem] font-medium transition-colors",
             value === option.value
-              ? "bg-surface text-ink shadow-[0_1px_2px_rgba(0,0,0,0.08)]"
-              : "text-muted hover:text-ink"
+              ? "bg-brand text-white"
+              : "text-muted hover:bg-sunken hover:text-ink"
           )}
         >
           {option.label}
           {option.count !== undefined && (
-            <span className="tabular ml-1.5 text-subtle">{option.count}</span>
+            <span
+              className={cx(
+                "tabular ml-1.5 font-mono text-[0.75rem]",
+                value === option.value ? "text-white/75" : "text-subtle"
+              )}
+            >
+              {option.count}
+            </span>
           )}
         </button>
       ))}
@@ -256,7 +321,7 @@ export function StatusBadge({ status }: { status: ApplicationStatus }) {
   return (
     <span
       className={cx(
-        "inline-flex items-center gap-1.5 rounded-full px-2 py-0.5 text-[12px] font-medium",
+        "inline-flex items-center gap-1.5 rounded-full px-2 py-0.5 text-[0.75rem] font-medium",
         style?.badge ?? "bg-sunken text-muted"
       )}
     >
@@ -282,7 +347,7 @@ export function Pill({
   return (
     <span
       className={cx(
-        "inline-flex items-center gap-1 whitespace-nowrap rounded px-1.5 py-0.5 text-[12px] font-medium",
+        "inline-flex items-center gap-1 whitespace-nowrap rounded px-1.5 py-0.5 text-[0.75rem] font-medium",
         tones[tone]
       )}
     >
@@ -293,8 +358,8 @@ export function Pill({
 
 export function Spinner({ label = "Cargando…" }: { label?: string }) {
   return (
-    <div className="flex items-center justify-center gap-2 py-16 text-[13px] text-muted">
-      <Loader2 className="h-4 w-4 animate-spin" />
+    <div className="flex items-center justify-center gap-2 py-16 font-mono text-[0.8125rem] text-muted">
+      <Loader2 className="h-4 w-4 animate-spin text-brand" />
       {label}
     </div>
   );
@@ -316,9 +381,12 @@ export function EmptyState({
 }) {
   return (
     <Card className="px-6 py-14 text-center">
-      <p className="font-display text-[22px] text-ink">{title}</p>
+      <Bracketed className="text-[1.25rem] text-subtle">
+        <span className="px-2">·</span>
+      </Bracketed>
+      <p className="mt-3 font-display text-[1.25rem] text-ink">{title}</p>
       {description && (
-        <p className="mx-auto mt-1.5 max-w-md text-[14px] leading-6 text-muted">
+        <p className="mx-auto mt-1.5 max-w-md text-[0.875rem] leading-6 text-muted">
           {description}
         </p>
       )}
@@ -336,7 +404,7 @@ export function ErrorBox({
 }) {
   return (
     <div className="flex flex-col gap-3 rounded-lg border border-danger/25 bg-danger-soft px-4 py-3 sm:flex-row sm:items-center sm:justify-between">
-      <p className="flex items-start gap-2 text-[14px] text-danger">
+      <p className="flex items-start gap-2 text-[0.875rem] text-danger">
         <AlertCircle className="mt-0.5 h-4 w-4 shrink-0" />
         {message}
       </p>
@@ -362,7 +430,7 @@ export function Notice({
     go: "border-go/25 bg-go-soft text-go",
   };
   return (
-    <div className={cx("rounded-lg border px-4 py-3 text-[14px] leading-6", tones[tone])}>
+    <div className={cx("rounded-lg border px-4 py-3 text-[0.875rem] leading-6", tones[tone])}>
       {children}
     </div>
   );
@@ -372,12 +440,10 @@ export function Notice({
 // PERSONAS
 // =====================================================
 const AVATAR_TONES = [
-  "bg-[#e8eefc] text-[#2453d9]",
-  "bg-[#e6f4ea] text-[#15803d]",
-  "bg-[#fdf0e6] text-[#b45309]",
-  "bg-[#f1ebfb] text-[#6d3fc7]",
-  "bg-[#fbe9ef] text-[#be185d]",
-  "bg-[#e6f3f5] text-[#0e7490]",
+  "bg-brand-soft text-brand",
+  "bg-go-soft text-go",
+  "bg-[#eef1ff] text-[#3646c9]",
+  "bg-[#e5f6fb] text-[#0b6f8c]",
 ];
 
 function toneFor(name: string) {
@@ -386,6 +452,7 @@ function toneFor(name: string) {
   return AVATAR_TONES[hash % AVATAR_TONES.length];
 }
 
+/** [size] en píxeles de diseño (escala con la pantalla, como todo). */
 export function Avatar({
   name,
   photo,
@@ -396,6 +463,7 @@ export function Avatar({
   size?: number;
 }) {
   const url = photoUrl(photo);
+  const box = { width: `${size / 16}rem`, height: `${size / 16}rem` };
   return url ? (
     // eslint-disable-next-line @next/next/no-img-element -- fotos de Cloudinary
     <img
@@ -404,15 +472,15 @@ export function Avatar({
       width={size}
       height={size}
       className="shrink-0 rounded-full object-cover"
-      style={{ width: size, height: size }}
+      style={box}
     />
   ) : (
     <div
       className={cx(
-        "flex shrink-0 items-center justify-center rounded-full font-semibold",
+        "flex shrink-0 items-center justify-center rounded-full font-mono font-semibold",
         toneFor(name)
       )}
-      style={{ width: size, height: size, fontSize: Math.round(size * 0.38) }}
+      style={{ ...box, fontSize: `${(size * 0.36) / 16}rem` }}
     >
       {initials(name)}
     </div>
@@ -423,13 +491,15 @@ export function Avatar({
 // FORMULARIOS
 // =====================================================
 const FIELD =
-  "w-full rounded-md border border-line-strong bg-surface px-3 py-2 text-[14px] text-ink placeholder:text-subtle outline-none transition focus:border-brand focus:ring-[3px] focus:ring-brand/15";
+  "w-full rounded-md border border-line-strong bg-surface px-3 py-2 text-[0.875rem] text-ink placeholder:text-subtle outline-none transition focus:border-brand focus:ring-[3px] focus:ring-brand/15";
 
 export function Label({ children, hint }: { children: ReactNode; hint?: string }) {
   return (
-    <span className="mb-1.5 flex items-baseline justify-between gap-2 text-[13px] font-medium text-ink">
+    <span className="mb-1.5 flex items-baseline justify-between gap-2 text-[0.8125rem] font-medium text-ink">
       {children}
-      {hint && <span className="text-[12px] font-normal text-subtle">{hint}</span>}
+      {hint && (
+        <span className="font-mono text-[0.6875rem] font-normal text-subtle">{hint}</span>
+      )}
     </span>
   );
 }

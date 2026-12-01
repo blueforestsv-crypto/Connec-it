@@ -144,7 +144,7 @@ function Vacantes() {
                   <Link href={`/vacantes/${offer.id}`} className="font-medium hover:underline">
                     {offer.title}
                   </Link>
-                  <p className="text-[12px] text-subtle">
+                  <p className="text-[0.75rem] text-subtle">
                     {[
                       OFFER_TYPES[offer.type] ?? offer.type,
                       offer.modality && (MODALITIES[offer.modality] ?? offer.modality),
@@ -165,7 +165,7 @@ function Vacantes() {
                     <span className="text-subtle">0</span>
                   )}
                 </Td>
-                <Td className="whitespace-nowrap text-[13px] text-muted">
+                <Td className="whitespace-nowrap text-[0.8125rem] text-muted">
                   {shortDate(offer.created_at)}
                 </Td>
                 <Td className="text-right">

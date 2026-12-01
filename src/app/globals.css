@@ -1,58 +1,90 @@
 @import "tailwindcss";
 
 /*
- * Connect It — sistema visual.
- * Claro y sobrio (herramienta de trabajo de RRHH). Azul y verde del logo.
- * Úsense SIEMPRE estos nombres (bg-surface, text-muted, border-line…),
- * nunca colores sueltos, para que todo combine.
+ * Connect It — sistema visual tecno con los colores del logo:
+ * azul #0060E8, verde #00C050 y blanco. Azul noche para la barra lateral.
+ * Úsense SIEMPRE estos nombres (bg-surface, text-muted, border-line…).
  */
 @theme {
-  --color-canvas: #f6f5f1; /* fondo de la página */
+  --color-canvas: #f5f8fd; /* fondo de trabajo (blanco azulado) */
   --color-surface: #ffffff; /* tarjetas, tablas */
-  --color-sunken: #efede7; /* zonas hundidas: filtros, columnas */
-  --color-ink: #17181c; /* texto principal */
-  --color-muted: #64676e; /* texto secundario */
-  --color-subtle: #9a9ca2; /* ayudas, fechas */
-  --color-line: #e5e2db; /* bordes */
-  --color-line-strong: #d3cfc6;
+  --color-sunken: #edf2fa; /* filtros, columnas, zonas hundidas */
+  --color-ink: #0b1a33; /* texto principal (azul tinta) */
+  --color-muted: #4a5a74; /* texto secundario */
+  --color-subtle: #8492a8; /* ayudas, fechas */
+  --color-line: #dde5f1; /* bordes */
+  --color-line-strong: #c6d3e6;
 
-  --color-brand: #2453d9; /* azul del logo: acciones */
-  --color-brand-hover: #1c43b5;
-  --color-brand-soft: #eaf0fd;
-  --color-go: #15803d; /* verde del logo: positivo */
-  --color-go-soft: #e6f4ea;
-  --color-warn: #a16207;
-  --color-warn-soft: #fdf3dc;
-  --color-danger: #b42318;
-  --color-danger-soft: #fdecea;
+  --color-night: #071328; /* barra lateral */
+  --color-night-2: #0d1d38; /* elementos sobre la barra */
+  --color-night-line: #1b2c4a;
+
+  --color-brand: #0060e8; /* azul del logo: acciones */
+  --color-brand-hover: #0051c4;
+  --color-brand-soft: #e6f0fe;
+  --color-go-bright: #00c050; /* verde del logo: corchetes, puntos, barras */
+  --color-go: #008a3a; /* verde legible para texto sobre blanco */
+  --color-go-soft: #e3f8ec;
+  --color-warn: #a15c00;
+  --color-warn-soft: #fff3e0;
+  --color-danger: #c62828;
+  --color-danger-soft: #fdecec;
 
   --font-sans: var(--font-geist-sans), system-ui, sans-serif;
-  --font-display: var(--font-serif), Georgia, serif;
+  --font-display: var(--font-geist-sans), system-ui, sans-serif;
   --font-mono: var(--font-geist-mono), ui-monospace, monospace;
 }
 
+/*
+ * Escala con la pantalla: todo está en rem, así que al subir el tamaño
+ * base crecen letra, espacios, íconos y anchos. En 24" (1920 px) +12 %.
+ */
 html {
+  font-size: 16px;
   background: var(--color-canvas);
+}
+@media (min-width: 1600px) {
+  html {
+    font-size: 17px;
+  }
+}
+@media (min-width: 1900px) {
+  html {
+    font-size: 18px;
+  }
+}
+@media (min-width: 2400px) {
+  html {
+    font-size: 20px;
+  }
 }
 
 body {
-  background: var(--color-canvas);
   color: var(--color-ink);
   font-family: var(--font-sans);
-  font-feature-settings: "ss01", "cv11";
+  /* Cuadrícula tenue, como papel milimetrado. */
+  background-color: var(--color-canvas);
+  background-image:
+    linear-gradient(rgba(0, 96, 232, 0.045) 1px, transparent 1px),
+    linear-gradient(90deg, rgba(0, 96, 232, 0.045) 1px, transparent 1px);
+  background-size: 2rem 2rem;
+}
+
+/* Títulos: sans firme y compacta. */
+.font-display {
+  font-weight: 650;
+  letter-spacing: -0.025em;
 }
 
 ::selection {
   background: var(--color-brand-soft);
 }
 
-/* Barras de desplazamiento discretas. */
 * {
   scrollbar-width: thin;
   scrollbar-color: var(--color-line-strong) transparent;
 }
 
-/* Cifras alineadas en tablas y contadores. */
 .tabular {
   font-variant-numeric: tabular-nums;
 }

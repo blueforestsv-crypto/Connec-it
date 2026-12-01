@@ -81,7 +81,7 @@ function Dashboard() {
       />
 
       {!data.company_verified && (
-        <p className="mb-5 text-[13px] text-muted">
+        <p className="mb-5 text-[0.8125rem] text-muted">
           Tu empresa aún no está verificada.{" "}
           <Link href="/empresa" className="font-medium text-brand hover:underline">
             Completa el perfil y pide la verificación
@@ -109,7 +109,7 @@ function Dashboard() {
         <Card>
           <SectionTitle
             action={
-              <Link href="/vacantes" className="text-[13px] text-brand hover:underline">
+              <Link href="/vacantes" className="text-[0.8125rem] text-brand hover:underline">
                 Ver todas
               </Link>
             }
@@ -118,10 +118,10 @@ function Dashboard() {
           </SectionTitle>
           {open.length === 0 ? (
             <div className="px-5 py-10 text-center">
-              <p className="text-[14px] text-muted">No tienes vacantes abiertas.</p>
+              <p className="text-[0.875rem] text-muted">No tienes vacantes abiertas.</p>
               <Link
                 href="/vacantes/nueva"
-                className="mt-2 inline-block text-[14px] font-medium text-brand hover:underline"
+                className="mt-2 inline-block text-[0.875rem] font-medium text-brand hover:underline"
               >
                 Publicar la primera
               </Link>
@@ -135,17 +135,17 @@ function Dashboard() {
                     className="flex items-center gap-4 px-5 py-3 hover:bg-canvas"
                   >
                     <div className="min-w-0 flex-1">
-                      <p className="truncate text-[14px] font-medium">{offer.title}</p>
-                      <p className="text-[12px] text-subtle">
+                      <p className="truncate text-[0.875rem] font-medium">{offer.title}</p>
+                      <p className="text-[0.75rem] text-subtle">
                         {OFFER_TYPES[offer.type] ?? offer.type} · {timeAgo(offer.created_at)}
                       </p>
                     </div>
                     {offer.new_applicants > 0 && (
-                      <span className="tabular rounded bg-brand-soft px-1.5 py-0.5 text-[12px] font-medium text-brand">
+                      <span className="tabular rounded bg-brand-soft px-1.5 py-0.5 text-[0.75rem] font-medium text-brand">
                         {offer.new_applicants} {offer.new_applicants === 1 ? "nueva" : "nuevas"}
                       </span>
                     )}
-                    <span className="tabular w-24 text-right text-[13px] text-muted">
+                    <span className="tabular w-24 text-right text-[0.8125rem] text-muted">
                       {offer.applicants} {offer.applicants === 1 ? "postulante" : "postulantes"}
                     </span>
                   </Link>
@@ -158,7 +158,7 @@ function Dashboard() {
         <Card>
           <SectionTitle
             action={
-              <Link href="/pipeline" className="text-[13px] text-brand hover:underline">
+              <Link href="/pipeline" className="text-[0.8125rem] text-brand hover:underline">
                 Abrir pipeline
               </Link>
             }
@@ -181,7 +181,7 @@ function Dashboard() {
             </div>
             <ul className="mt-4 space-y-2">
               {STATUS_ORDER.map((status) => (
-                <li key={status} className="flex items-center gap-2.5 text-[14px]">
+                <li key={status} className="flex items-center gap-2.5 text-[0.875rem]">
                   <span className={`h-2 w-2 rounded-full ${STATUS_STYLES[status].dot}`} />
                   <span className="flex-1 text-muted">{STATUS_LABELS[status]}</span>
                   <span className="tabular font-medium">{totals.by_status[status] ?? 0}</span>
@@ -195,7 +195,7 @@ function Dashboard() {
       <Card className="mt-6">
         <SectionTitle
           action={
-            <Link href="/postulaciones" className="text-[13px] text-brand hover:underline">
+            <Link href="/postulaciones" className="text-[0.8125rem] text-brand hover:underline">
               Ver postulaciones
             </Link>
           }
@@ -203,7 +203,7 @@ function Dashboard() {
           Actividad reciente
         </SectionTitle>
         {data.recent.length === 0 ? (
-          <p className="px-5 py-8 text-center text-[14px] text-muted">
+          <p className="px-5 py-8 text-center text-[0.875rem] text-muted">
             Cuando alguien se postule a tus vacantes, aparecerá aquí.
           </p>
         ) : (
@@ -213,7 +213,7 @@ function Dashboard() {
                 key={item.id}
                 className="flex flex-col gap-1 border-b border-line py-3 last:border-0 sm:flex-row sm:items-center sm:gap-4"
               >
-                <p className="min-w-0 flex-1 text-[14px] text-muted">
+                <p className="min-w-0 flex-1 text-[0.875rem] text-muted">
                   <Link
                     href={`/candidatos/${item.student_id}`}
                     className="font-medium text-ink hover:underline"
@@ -230,7 +230,7 @@ function Dashboard() {
                 </p>
                 <div className="flex items-center gap-3">
                   <StatusBadge status={item.status} />
-                  <span className="w-28 whitespace-nowrap text-right text-[12px] text-subtle">
+                  <span className="w-28 whitespace-nowrap text-right text-[0.75rem] text-subtle">
                     {timeAgo(item.created_at)}
                   </span>
                 </div>

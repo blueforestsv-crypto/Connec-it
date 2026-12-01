@@ -21,10 +21,10 @@ export const STATUS_LABELS: Record<ApplicationStatus, string> = {
 /** Colores de cada estado: insignia (fondo + texto) y punto. */
 export const STATUS_STYLES: Record<ApplicationStatus, { badge: string; dot: string }> = {
   new: { badge: "bg-brand-soft text-brand", dot: "bg-brand" },
-  reviewed: { badge: "bg-[#f1ebfb] text-[#6d3fc7]", dot: "bg-[#8b5cf6]" },
-  contacted: { badge: "bg-warn-soft text-warn", dot: "bg-[#d97706]" },
-  interview: { badge: "bg-[#e6f3f5] text-[#0e7490]", dot: "bg-[#0891b2]" },
-  selected: { badge: "bg-go-soft text-go", dot: "bg-go" },
+  reviewed: { badge: "bg-[#eef1ff] text-[#3646c9]", dot: "bg-[#5b6bf0]" },
+  contacted: { badge: "bg-warn-soft text-warn", dot: "bg-[#e08a00]" },
+  interview: { badge: "bg-[#e5f6fb] text-[#0b6f8c]", dot: "bg-[#0aa5c9]" },
+  selected: { badge: "bg-go-soft text-go", dot: "bg-go-bright" },
   rejected: { badge: "bg-sunken text-muted", dot: "bg-subtle" },
 };
 

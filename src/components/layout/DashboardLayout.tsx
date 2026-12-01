@@ -2,6 +2,7 @@
 
 import { createContext, useContext, useState } from "react";
 import type { ReactNode } from "react";
+import Image from "next/image";
 import { Building2, LogOut, Menu } from "lucide-react";
 
 import { Button, Input, Spinner } from "@/components/ui";
@@ -37,7 +38,7 @@ export function DashboardLayout({ children }: { children: ReactNode }) {
       <main className="flex min-h-screen items-center justify-center p-6">
         {error ? (
           <div className="max-w-md text-center">
-            <p className="text-[14px] text-danger">{error}</p>
+            <p className="text-[0.875rem] text-danger">{error}</p>
             <Button className="mt-4" variant="secondary" onClick={load}>
               Reintentar
             </Button>
@@ -66,18 +67,19 @@ export function DashboardLayout({ children }: { children: ReactNode }) {
 
           <section className="min-w-0 flex-1">
             {/* Barra superior en celular */}
-            <div className="sticky top-0 z-20 flex items-center gap-2 border-b border-line bg-canvas/95 px-3 py-2 backdrop-blur lg:hidden">
+            <div className="sticky top-0 z-20 flex items-center gap-2 bg-night px-3 py-2 text-white lg:hidden">
               <button
                 aria-label="Abrir menú"
                 onClick={() => setMenuOpen(true)}
-                className="rounded-md p-2 text-muted hover:bg-sunken"
+                className="rounded-md p-2 text-white/70 hover:bg-night-2"
               >
                 <Menu className="h-5 w-5" />
               </button>
-              <p className="text-[15px] font-semibold">Connect It</p>
+              <Image src="/assets/CI-01.png" alt="Connect It" width={48} height={28} className="h-7 w-auto" />
+              <p className="text-[0.9375rem] font-semibold">Connect It</p>
             </div>
 
-            <div className="mx-auto max-w-6xl px-4 py-6 sm:px-8 lg:px-10 lg:py-10">{children}</div>
+            <div className="mx-auto max-w-7xl px-4 py-6 sm:px-8 lg:px-10 lg:py-9">{children}</div>
           </section>
         </div>
       </main>
@@ -111,10 +113,10 @@ function NotACompany({ me, onConverted }: { me: Me; onConverted: () => void }) {
     <main className="flex min-h-screen items-center justify-center p-6">
       <div className="w-full max-w-md rounded-lg border border-line bg-surface p-8">
         <Building2 className="h-6 w-6 text-brand" strokeWidth={1.75} />
-        <h1 className="mt-4 font-display text-[30px] leading-tight">
+        <h1 className="mt-4 font-display text-[1.875rem] leading-tight">
           Connect It es para empresas
         </h1>
-        <p className="mt-2 text-[14px] leading-6 text-muted">
+        <p className="mt-2 text-[0.875rem] leading-6 text-muted">
           {me.email} es una cuenta personal de Connect Do. Si representas a una
           empresa, conviértela aquí (también se puede volver a personal desde la
           app).
@@ -127,7 +129,7 @@ function NotACompany({ me, onConverted }: { me: Me; onConverted: () => void }) {
             value={name}
             onChange={(e) => setName(e.target.value)}
           />
-          {error && <p className="text-[13px] text-danger">{error}</p>}
+          {error && <p className="text-[0.8125rem] text-danger">{error}</p>}
           <Button
             className="w-full"
             loading={saving}

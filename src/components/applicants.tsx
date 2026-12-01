@@ -40,7 +40,7 @@ export function StatusSelect({
       onChange={(e) => onChange(e.target.value as ApplicationStatus)}
       aria-label="Etapa"
       className={cx(
-        "cursor-pointer rounded-full border-0 py-0.5 pl-2.5 pr-6 text-[12px] font-medium outline-none focus:ring-2 focus:ring-brand/20",
+        "cursor-pointer rounded-full border-0 py-0.5 pl-2.5 pr-6 text-[0.75rem] font-medium outline-none focus:ring-2 focus:ring-brand/20",
         STATUS_STYLES[value].badge
       )}
     >
@@ -99,7 +99,7 @@ export function ApplicantList({
 
   return (
     <>
-      {error && <p className="mb-3 text-[13px] text-danger">{error}</p>}
+      {error && <p className="mb-3 text-[0.8125rem] text-danger">{error}</p>}
       <Table>
         <thead>
           <tr>
@@ -128,7 +128,7 @@ export function ApplicantList({
                         >
                           {name}
                         </Link>
-                        <p className="truncate text-[12px] text-subtle">
+                        <p className="truncate text-[0.75rem] text-subtle">
                           {study || "Estudiante"}
                           {application.cover_message && (
                             <button
@@ -143,7 +143,7 @@ export function ApplicantList({
                     </div>
                   </Td>
                   {showOffer && (
-                    <Td className="max-w-[200px]">
+                    <Td className="max-w-[12.5rem]">
                       <Link
                         href={`/vacantes/${application.publication_id}`}
                         className="block truncate text-muted hover:text-ink hover:underline"
@@ -159,7 +159,7 @@ export function ApplicantList({
                       disabled={busy === application.id}
                     />
                   </Td>
-                  <Td className="whitespace-nowrap text-[13px] text-muted">
+                  <Td className="whitespace-nowrap text-[0.8125rem] text-muted">
                     {timeAgo(application.created_at)}
                   </Td>
                   <Td>
@@ -187,8 +187,8 @@ export function ApplicantList({
                 {open && (
                   <tr>
                     <td colSpan={columns} className="border-b border-line bg-canvas/70 px-4 py-4">
-                      <p className="max-w-3xl whitespace-pre-line pl-12 text-[14px] leading-6 text-muted">
-                        <span className="font-display text-[18px] text-ink">“</span>
+                      <p className="max-w-3xl whitespace-pre-line pl-12 text-[0.875rem] leading-6 text-muted">
+                        <span className="font-display text-[1.125rem] text-ink">“</span>
                         {application.cover_message}
                       </p>
                     </td>
@@ -256,10 +256,10 @@ function ContactDialog({
       <div className="w-full max-w-lg rounded-lg border border-line bg-surface shadow-2xl">
         <div className="flex items-start justify-between gap-4 border-b border-line px-5 py-4">
           <div>
-            <h2 className="font-display text-[24px] leading-tight">
+            <h2 className="font-display text-[1.5rem] leading-tight">
               Escribir a {fullName(application.student)}
             </h2>
-            <p className="mt-0.5 text-[13px] text-muted">
+            <p className="mt-0.5 text-[0.8125rem] text-muted">
               Le llega a su chat de Connect Do.
             </p>
           </div>
@@ -278,10 +278,10 @@ function ContactDialog({
             maxLength={2000}
             rows={6}
           />
-          <p className="mt-2 text-[12px] text-subtle">
+          <p className="mt-2 text-[0.75rem] text-subtle">
             Consejo: incluye fecha, hora y modalidad si es para una entrevista.
           </p>
-          {error && <p className="mt-2 text-[13px] text-danger">{error}</p>}
+          {error && <p className="mt-2 text-[0.8125rem] text-danger">{error}</p>}
         </div>
         <div className="flex justify-end gap-2 border-t border-line px-5 py-3">
           <Button variant="ghost" onClick={onClose}>
