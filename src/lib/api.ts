@@ -223,12 +223,34 @@ async function request<T>(
   }
 
   if (!response.ok) {
-    throw new ApiError(errorMessage, response.status);
+    throw new ApiError(
+      (await serverMessage(response)) ?? errorMessage,
+      response.status
+    );
   }
 
   if (response.status === 204) return undefined as T;
 
   return (await response.json()) as T;
+}
+
+/**
+ * Mensaje que explica el error (FastAPI lo manda en "detail"), para
+ * mostrar "Esta oferta ya cerró" en vez de un error genérico.
+ */
+async function serverMessage(response: Response): Promise<string | null> {
+  try {
+    const data = await response.json();
+    const detail = data?.detail;
+    if (typeof detail === "string" && detail.trim()) return detail;
+    // Errores de validación: [{ msg: "..." }]
+    if (Array.isArray(detail) && typeof detail[0]?.msg === "string") {
+      return String(detail[0].msg).replace(/^Value error, /, "");
+    }
+  } catch {
+    // La respuesta no era JSON.
+  }
+  return null;
 }
 
 // =====================================================
@@ -249,6 +271,8 @@ export async function loginCompany(email: string, password: string) {
       headers: {
         "Content-Type": "application/json",
         Accept: "application/json",
+        // Se ve en "Sesiones activas" (solo ASCII: es un encabezado HTTP).
+        "X-Device-Name": "Connect It (web)",
       },
       body: JSON.stringify({ email, password }),
     },
@@ -260,7 +284,10 @@ export async function loginCompany(email: string, password: string) {
   }
 
   if (!response.ok) {
-    throw new ApiError("No se pudo iniciar sesión", response.status);
+    throw new ApiError(
+      (await serverMessage(response)) ?? "No se pudo iniciar sesión",
+      response.status
+    );
   }
 
   return (await response.json()) as LoginResponse;
@@ -291,4 +318,45 @@ export function apiPost<T>(path: string, body: unknown) {
 
 export function apiPatch<T>(path: string, body: unknown) {
   return request<T>("PATCH", path, body, "No se pudo actualizar la información");
+}
+
+export function apiPut<T>(path: string, body: unknown) {
+  return request<T>("PUT", path, body, "No se pudo guardar la información");
+}
+
+export function apiDelete<T = void>(path: string) {
+  return request<T>("DELETE", path, undefined, "No se pudo eliminar");
+}
+
+/** Dirección del servidor (p. ej. para abrir el enlace temporal de un CV). */
+export function apiUrl(path: string) {
+  return `${API_URL}${path}`;
+}
+
+export function hasSession() {
+  return Boolean(readStorage(ACCESS_TOKEN_KEY) || readStorage(REFRESH_TOKEN_KEY));
+}
+
+/** Crea la cuenta (luego se inicia sesión y se pasa a empresa). */
+export async function registerAccount(data: {
+  email: string;
+  password: string;
+  first_name: string;
+  last_name: string;
+}) {
+  const response = await fetchWithRetry(
+    `${API_URL}/auth/register`,
+    {
+      method: "POST",
+      headers: { "Content-Type": "application/json", Accept: "application/json" },
+      body: JSON.stringify({ ...data, accept_terms: true }),
+    },
+    false
+  );
+  if (!response.ok) {
+    throw new ApiError(
+      (await serverMessage(response)) ?? "No se pudo crear la cuenta.",
+      response.status
+    );
+  }
 }

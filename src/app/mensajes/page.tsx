@@ -4,6 +4,7 @@ import Link from "next/link";
 import { useEffect, useMemo, useRef, useState } from "react";
 
 import { DashboardLayout } from "@/components/layout/DashboardLayout";
+import { Button, PageHeader } from "@/components/ui";
 import { apiGet, apiPatch, apiPost } from "@/lib/api";
 
 type ChatUser = {
@@ -125,9 +126,40 @@ export default function MensajesPage() {
 
       const data = await apiGet<Conversation[]>(`/chats/conversations?${LITE}`);
 
+      // "Enviar mensaje" desde el perfil de un candidato: /mensajes?contacto=<id>.
+      // Si aún no hay conversación con esa persona, se abre una vacía.
+      const wanted = new URLSearchParams(window.location.search).get("contacto");
+      if (wanted && !data.some((c) => c.contact.id === wanted)) {
+        try {
+          const person = await apiGet<{
+            first_name: string;
+            last_name: string;
+            email: string | null;
+            career: string | null;
+          }>(`/profiles/${wanted}`);
+          data.unshift({
+            contact: {
+              id: wanted,
+              email: person.email ?? "",
+              first_name: person.first_name,
+              last_name: person.last_name,
+              career: person.career,
+              profile_image_base64: null,
+            },
+            last_message: null,
+            unread_count: 0,
+          });
+        } catch {
+          // Si no se puede ver su perfil, se ignora.
+        }
+      }
+
       setConversations(data);
 
-      if (!activeContactIdRef.current && data.length > 0) {
+      if (wanted && !activeContactIdRef.current) {
+        activeContactIdRef.current = wanted;
+        setSelectedContactId(wanted);
+      } else if (!activeContactIdRef.current && data.length > 0) {
         setSelectedContactId(data[0].contact.id);
       }
     } catch (error) {
@@ -257,7 +289,11 @@ export default function MensajesPage() {
     }
   }
 
+  // Estas cargas marcan "cargando…" antes de pedir los datos a propósito
+  // (muestran el indicador al cambiar de conversación), por eso se
+  // permite el setState dentro del efecto.
   useEffect(() => {
+    // eslint-disable-next-line react-hooks/set-state-in-effect
     loadConversations();
   }, []);
 
@@ -265,8 +301,10 @@ export default function MensajesPage() {
     activeContactIdRef.current = selectedContactId;
 
     if (selectedContactId) {
+      // eslint-disable-next-line react-hooks/set-state-in-effect
       loadMessages(selectedContactId);
     }
+    // eslint-disable-next-line react-hooks/exhaustive-deps -- solo al cambiar de conversación
   }, [selectedContactId]);
 
   const filteredConversations = conversations;
@@ -277,28 +315,16 @@ export default function MensajesPage() {
 
   return (
     <DashboardLayout>
-      <header className="mb-8 flex flex-col gap-4 xl:flex-row xl:items-center xl:justify-between">
-        <div>
-          <p className="text-sm font-medium text-emerald-400">
-            Comunicación con talento
-          </p>
-
-          <h1 className="mt-2 text-3xl font-bold">Mensajes</h1>
-
-          <p className="mt-2 max-w-2xl text-slate-400">
-            Centraliza conversaciones con candidatos, valida disponibilidad y
-            coordina siguientes pasos del proceso.
-          </p>
-        </div>
-
-        <button
-          type="button"
-          onClick={loadConversations}
-          className="rounded-xl bg-emerald-500 px-5 py-3 text-sm font-bold text-white transition hover:bg-emerald-400"
-        >
-          Actualizar
-        </button>
-      </header>
+      <PageHeader
+        eyebrow="Mensajes"
+        title="Mensajes"
+        description="Conversaciones con candidatos: coordina entrevistas y siguientes pasos. Les llegan a su chat de Connect Do."
+        actions={
+          <Button variant="secondary" onClick={loadConversations}>
+            Actualizar
+          </Button>
+        }
+      />
 
       {successMessage && (
         <div className="mb-6 rounded-2xl border border-emerald-500/20 bg-emerald-500/10 p-5">

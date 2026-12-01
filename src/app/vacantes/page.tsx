@@ -1,234 +1,213 @@
 "use client";
 
 import Link from "next/link";
-import { useEffect, useState } from "react";
+import { useMemo, useState } from "react";
+import { Briefcase, FilePlus2, MapPin, Search, Sparkles } from "lucide-react";
 
 import { DashboardLayout } from "@/components/layout/DashboardLayout";
-import { StatCard } from "@/components/dashboard/StatCard";
-import { apiGet } from "@/lib/api";
+import {
+  Button,
+  ButtonLink,
+  Card,
+  EmptyState,
+  ErrorBox,
+  PageHeader,
+  Pill,
+  Skeleton,
+  cx,
+} from "@/components/ui";
+import { apiGet, apiPatch } from "@/lib/api";
+import { MODALITIES, OFFER_TYPES, timeAgo } from "@/lib/format";
+import type { CompanyDashboard, OfferSummary } from "@/lib/types";
+import { useResource } from "@/lib/useResource";
 
-type Publication = {
-  id: string;
-  author_id: string;
-  type: string;
-  title: string;
-  description: string;
-  location: string | null;
-  modality: string | null;
-  visibility: string;
-  image_url: string | null;
-  is_active: boolean;
-  created_at: string;
-  updated_at: string;
-};
-
-const typeLabels: Record<string, string> = {
-  general: "General",
-  internship: "Pasantía",
-  job: "Empleo",
-  social_service: "Servicio social",
-  freelance: "Freelance",
-  announcement: "Anuncio",
-};
-
-const modalityLabels: Record<string, string> = {
-  remote: "Remoto",
-  onsite: "Presencial",
-  hybrid: "Híbrido",
-};
+type Filter = "open" | "closed" | "all";
 
 export default function VacantesPage() {
-  const [publications, setPublications] = useState<Publication[]>([]);
-  const [isLoading, setIsLoading] = useState(true);
-  const [errorMessage, setErrorMessage] = useState("");
+  return (
+    <DashboardLayout>
+      <Vacantes />
+    </DashboardLayout>
+  );
+}
 
-  async function loadPublications() {
+function Vacantes() {
+  // El panel trae mis vacantes con sus postulantes.
+  const { data, setData, error, setError, reload } = useResource(() =>
+    apiGet<CompanyDashboard>("/company/dashboard")
+  );
+  const offers = data?.offers ?? null;
+  const [filter, setFilter] = useState<Filter>("open");
+  const [query, setQuery] = useState("");
+  const [busy, setBusy] = useState<string | null>(null);
+
+  async function toggle(offer: OfferSummary) {
     try {
-      setIsLoading(true);
-      setErrorMessage("");
-
-      const data = await apiGet<Publication[]>("/publications");
-      setPublications(data);
-    } catch (error) {
-      setErrorMessage(
-        "No se pudieron cargar las vacantes. Revisa que el backend esté encendido y que hayas iniciado sesión."
+      setBusy(offer.id);
+      await apiPatch(`/publications/${offer.id}/close`, { closed: !offer.is_closed });
+      setData(
+        (d) =>
+          d && {
+            ...d,
+            offers: d.offers.map((o) =>
+              o.id === offer.id ? { ...o, is_closed: !o.is_closed } : o
+            ),
+          }
       );
+    } catch (e) {
+      setError(e instanceof Error ? e.message : "No se pudo cambiar la vacante.");
     } finally {
-      setIsLoading(false);
+      setBusy(null);
     }
   }
 
-  useEffect(() => {
-    loadPublications();
-  }, []);
+  const visible = useMemo(() => {
+    const text = query.trim().toLowerCase();
+    return (offers ?? []).filter(
+      (o) =>
+        (filter === "all" || (filter === "open" ? !o.is_closed : o.is_closed)) &&
+        (!text || o.title.toLowerCase().includes(text))
+    );
+  }, [offers, filter, query]);
 
-  const opportunityPublications = publications.filter((publication) =>
-    ["job", "internship", "social_service", "freelance"].includes(
-      publication.type
-    )
-  );
-
-  const activeCount = opportunityPublications.filter(
-    (publication) => publication.is_active
-  ).length;
-
-  const remoteCount = opportunityPublications.filter(
-    (publication) => publication.modality === "remote"
-  ).length;
-
-  const internshipCount = opportunityPublications.filter(
-    (publication) => publication.type === "internship"
-  ).length;
+  const counts = {
+    open: offers?.filter((o) => !o.is_closed).length ?? 0,
+    closed: offers?.filter((o) => o.is_closed).length ?? 0,
+    all: offers?.length ?? 0,
+  };
 
   return (
-    <DashboardLayout>
-      <header className="mb-8 flex flex-col gap-4 md:flex-row md:items-center md:justify-between">
-        <div>
-          <p className="text-sm font-medium text-emerald-400">
-            Gestión de oportunidades
-          </p>
+    <>
+      <PageHeader
+        eyebrow="Vacantes"
+        title="Tus vacantes"
+        description="Empleos y pasantías publicados en Connect Do. Una vacante cerrada sigue visible pero ya no recibe postulaciones."
+        actions={
+          <ButtonLink href="/vacantes/nueva">
+            <FilePlus2 className="h-4 w-4" /> Publicar vacante
+          </ButtonLink>
+        }
+      />
 
-          <h1 className="mt-2 text-3xl font-bold">Vacantes</h1>
-
-          <p className="mt-2 max-w-2xl text-slate-400">
-            Publica oportunidades para que estudiantes y jóvenes profesionales
-            puedan verlas desde Connect Do y aplicar.
-          </p>
-        </div>
-
-        <Link
-          href="/vacantes/nueva"
-          className="rounded-xl bg-emerald-500 px-5 py-3 text-center text-sm font-bold text-white transition hover:bg-emerald-400"
-        >
-          Nueva vacante
-        </Link>
-      </header>
-
-      <section className="mb-8 grid gap-4 md:grid-cols-2 xl:grid-cols-4">
-        <StatCard
-          title="Oportunidades"
-          value={String(opportunityPublications.length)}
-          detail="Publicaciones tipo vacante"
-        />
-        <StatCard
-          title="Activas"
-          value={String(activeCount)}
-          detail="Visibles actualmente"
-        />
-        <StatCard
-          title="Remotas"
-          value={String(remoteCount)}
-          detail="Modalidad remota"
-        />
-        <StatCard
-          title="Pasantías"
-          value={String(internshipCount)}
-          detail="Para talento joven"
-        />
-      </section>
-
-      {isLoading && (
-        <div className="rounded-2xl border border-white/10 bg-white/[0.03] p-8 text-center">
-          <p className="font-bold text-white">Cargando vacantes...</p>
-          <p className="mt-2 text-sm text-slate-400">
-            Consultando publicaciones reales del backend.
-          </p>
-        </div>
-      )}
-
-      {!isLoading && errorMessage && (
-        <div className="rounded-2xl border border-red-500/20 bg-red-500/10 p-8">
-          <p className="font-bold text-red-300">{errorMessage}</p>
-        </div>
-      )}
-
-      {!isLoading &&
-        !errorMessage &&
-        opportunityPublications.length === 0 && (
-          <div className="rounded-2xl border border-white/10 bg-white/[0.03] p-8 text-center">
-            <p className="text-xl font-bold text-white">
-              Aún no hay vacantes publicadas
-            </p>
-            <p className="mt-2 text-sm text-slate-400">
-              Crea tu primera oportunidad para que aparezca en Connect Do.
-            </p>
-
-            <Link
-              href="/vacantes/nueva"
-              className="mt-5 inline-flex rounded-xl bg-emerald-500 px-5 py-3 text-sm font-bold text-white transition hover:bg-emerald-400"
+      <div className="mb-5 flex flex-col gap-3 md:flex-row md:items-center md:justify-between">
+        <div className="flex gap-1 rounded-xl bg-white/[0.04] p-1">
+          {(
+            [
+              ["open", "Abiertas"],
+              ["closed", "Cerradas"],
+              ["all", "Todas"],
+            ] as const
+          ).map(([value, label]) => (
+            <button
+              key={value}
+              onClick={() => setFilter(value)}
+              className={cx(
+                "rounded-lg px-3.5 py-1.5 text-sm font-medium transition",
+                filter === value
+                  ? "bg-emerald-500 text-white"
+                  : "text-slate-400 hover:text-white"
+              )}
             >
-              Crear primera vacante
-            </Link>
-          </div>
-        )}
+              {label} <span className="ml-1 opacity-70">{counts[value]}</span>
+            </button>
+          ))}
+        </div>
+        <label className="relative md:w-72">
+          <Search className="absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-slate-500" />
+          <input
+            value={query}
+            onChange={(e) => setQuery(e.target.value)}
+            placeholder="Buscar vacante…"
+            className="w-full rounded-xl border border-white/10 bg-slate-900/60 py-2.5 pl-9 pr-3 text-sm outline-none focus:border-emerald-500/60"
+          />
+        </label>
+      </div>
 
-      {!isLoading &&
-        !errorMessage &&
-        opportunityPublications.length > 0 && (
-          <section className="grid gap-4 xl:grid-cols-2">
-            {opportunityPublications.map((publication) => (
-              <article
-                key={publication.id}
-                className="rounded-2xl border border-white/10 bg-white/[0.03] p-5"
-              >
-                <div className="flex flex-col gap-4 md:flex-row md:items-start md:justify-between">
-                  <div>
-                    <div className="flex flex-wrap gap-2">
-                      <span className="rounded-full bg-emerald-500/15 px-3 py-1 text-xs font-bold text-emerald-300">
-                        {typeLabels[publication.type] ?? publication.type}
-                      </span>
+      {error && (
+        <div className="mb-4">
+          <ErrorBox message={error} onRetry={reload} />
+        </div>
+      )}
 
-                      {publication.modality && (
-                        <span className="rounded-full bg-blue-500/15 px-3 py-1 text-xs font-bold text-blue-300">
-                          {modalityLabels[publication.modality] ??
-                            publication.modality}
-                        </span>
-                      )}
-
-                      <span
-                        className={`rounded-full px-3 py-1 text-xs font-bold ${
-                          publication.is_active
-                            ? "bg-green-500/15 text-green-300"
-                            : "bg-red-500/15 text-red-300"
-                        }`}
-                      >
-                        {publication.is_active ? "Activa" : "Inactiva"}
-                      </span>
-                    </div>
-
-                    <h2 className="mt-4 text-xl font-black">
-                      {publication.title}
-                    </h2>
-
-                    <p className="mt-2 text-sm text-slate-400">
-                      {publication.location ?? "Ubicación no especificada"}
-                    </p>
-
-                    <p className="mt-4 line-clamp-4 text-sm leading-6 text-slate-300">
-                      {publication.description}
-                    </p>
-                  </div>
-
-                  <div className="flex shrink-0 flex-col gap-3">
-                    <Link
-                      href={`/postulaciones`}
-                      className="rounded-xl bg-white/10 px-4 py-3 text-center text-sm font-bold text-white transition hover:bg-white/15"
-                    >
-                      Ver postulaciones
-                    </Link>
-
-                    <Link
-                      href={`/vacantes/${publication.id}`}
-                      className="rounded-xl border border-white/10 px-4 py-3 text-center text-sm font-bold text-slate-300 transition hover:bg-white/10"
-                    >
-                      Ver detalle
-                    </Link>
-                  </div>
+      {!offers ? (
+        <div className="space-y-3">
+          {[0, 1, 2].map((i) => (
+            <Skeleton key={i} className="h-24" />
+          ))}
+        </div>
+      ) : visible.length === 0 ? (
+        <EmptyState
+          icon={<Briefcase className="h-7 w-7" />}
+          title={
+            offers.length === 0 ? "Aún no publicas vacantes" : "Nada por aquí"
+          }
+          description={
+            offers.length === 0
+              ? "Tu primera vacante aparecerá en Empleos de Connect Do y avisará a quienes tengan alertas de empleo."
+              : "Prueba con otro filtro o búsqueda."
+          }
+          action={
+            offers.length === 0 && (
+              <ButtonLink href="/vacantes/nueva">Publicar vacante</ButtonLink>
+            )
+          }
+        />
+      ) : (
+        <div className="grid gap-3">
+          {visible.map((offer) => (
+            <Card
+              key={offer.id}
+              className={cx(
+                "flex flex-col gap-4 transition hover:border-white/20 md:flex-row md:items-center",
+                offer.is_closed && "opacity-70"
+              )}
+            >
+              <Link href={`/vacantes/${offer.id}`} className="min-w-0 flex-1">
+                <div className="flex flex-wrap items-center gap-2">
+                  <p className="truncate text-lg font-semibold">{offer.title}</p>
+                  {offer.is_closed ? (
+                    <Pill>Cerrada</Pill>
+                  ) : (
+                    <Pill tone="emerald">Abierta</Pill>
+                  )}
                 </div>
-              </article>
-            ))}
-          </section>
-        )}
-    </DashboardLayout>
+                <p className="mt-1 flex flex-wrap items-center gap-x-3 gap-y-1 text-sm text-slate-400">
+                  <span>{OFFER_TYPES[offer.type] ?? offer.type}</span>
+                  {offer.modality && <span>{MODALITIES[offer.modality] ?? offer.modality}</span>}
+                  {offer.location && (
+                    <span className="flex items-center gap-1">
+                      <MapPin className="h-3.5 w-3.5" /> {offer.location}
+                    </span>
+                  )}
+                  <span className="text-slate-500">Publicada {timeAgo(offer.created_at)}</span>
+                </p>
+              </Link>
+
+              <div className="flex items-center gap-3">
+                <Link
+                  href={`/vacantes/${offer.id}`}
+                  className="rounded-xl bg-white/[0.04] px-4 py-2 text-center hover:bg-white/[0.08]"
+                >
+                  <p className="text-xl font-bold tabular-nums">{offer.applicants}</p>
+                  <p className="text-xs text-slate-400">postulantes</p>
+                </Link>
+                {offer.new_applicants > 0 && (
+                  <Pill tone="emerald">
+                    <Sparkles className="h-3 w-3" /> {offer.new_applicants} nuevos
+                  </Pill>
+                )}
+                <Button
+                  variant={offer.is_closed ? "secondary" : "danger"}
+                  loading={busy === offer.id}
+                  onClick={() => toggle(offer)}
+                >
+                  {offer.is_closed ? "Reabrir" : "Cerrar"}
+                </Button>
+              </div>
+            </Card>
+          ))}
+        </div>
+      )}
+    </>
   );
 }

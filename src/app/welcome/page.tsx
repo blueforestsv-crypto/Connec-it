@@ -1,3 +1,4 @@
+import Image from "next/image";
 import Link from "next/link";
 
 export default function WelcomePage() {
@@ -9,11 +10,13 @@ export default function WelcomePage() {
         <div className="relative z-10 mx-auto flex min-h-screen max-w-7xl flex-col px-6 py-8">
           <header className="flex items-center justify-between">
             <div className="flex items-center gap-3">
-              {/* PON AQUÍ TU LOGO */}
-              <img
+              <Image
                 src="/assets/CI-01.png"
                 alt="Connect It"
+                width={48}
+                height={48}
                 className="h-12 w-auto object-contain"
+                priority
               />
 
               <div>
@@ -34,7 +37,7 @@ export default function WelcomePage() {
                 href="/registro"
                 className="rounded-xl bg-emerald-500 px-4 py-2 text-sm font-bold text-white transition hover:bg-emerald-400"
               >
-                Solicitar acceso
+                Crear cuenta
               </Link>
             </div>
           </header>
@@ -52,7 +55,7 @@ export default function WelcomePage() {
 
               <p className="mt-6 max-w-2xl text-lg leading-8 text-slate-300">
                 Connect It permite a empresas gestionar vacantes, candidatos,
-                postulaciones, campañas y procesos de selección desde un panel
+                postulaciones y procesos de selección desde un panel
                 empresarial diseñado para equipos de RRHH.
               </p>
 
@@ -68,7 +71,7 @@ export default function WelcomePage() {
                   href="/registro"
                   className="rounded-xl bg-white/10 px-6 py-4 text-center text-sm font-black text-white transition hover:bg-white/15"
                 >
-                  Solicitar registro
+                  Crear cuenta de empresa
                 </Link>
               </div>
 
@@ -124,8 +127,8 @@ export default function WelcomePage() {
                   />
 
                   <WelcomeFeature
-                    title="Registro con validación"
-                    detail="Las empresas pueden solicitar acceso antes de publicar oportunidades."
+                    title="Empresas verificadas"
+                    detail="Las empresas revisadas por Connect Do muestran una insignia de confianza."
                   />
 
                   <WelcomeFeature

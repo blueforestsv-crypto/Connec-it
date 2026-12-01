@@ -3,371 +3,218 @@
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { useState } from "react";
+import { ArrowLeft, MapPin, Monitor, Send } from "lucide-react";
 
-import { DashboardLayout } from "@/components/layout/DashboardLayout";
+import { DashboardLayout, useCompany } from "@/components/layout/DashboardLayout";
+import {
+  Avatar,
+  Button,
+  Card,
+  ErrorBox,
+  Input,
+  PageHeader,
+  Pill,
+  Select,
+  Textarea,
+} from "@/components/ui";
 import { apiPost } from "@/lib/api";
-
-type PublicationResponse = {
-  id: string;
-  title: string;
-  description: string;
-  type: string;
-  location: string | null;
-  modality: string | null;
-  visibility: string;
-};
-
-const opportunityTypes = [
-  {
-    value: "job",
-    label: "Empleo",
-  },
-  {
-    value: "internship",
-    label: "Pasantía",
-  },
-  {
-    value: "social_service",
-    label: "Servicio social",
-  },
-  {
-    value: "freelance",
-    label: "Freelance",
-  },
-];
-
-const modalities = [
-  {
-    value: "onsite",
-    label: "Presencial",
-  },
-  {
-    value: "remote",
-    label: "Remoto",
-  },
-  {
-    value: "hybrid",
-    label: "Híbrido",
-  },
-];
+import { MODALITIES, OFFER_TYPES } from "@/lib/format";
 
 export default function NuevaVacantePage() {
+  return (
+    <DashboardLayout>
+      <NuevaVacante />
+    </DashboardLayout>
+  );
+}
+
+/** Arma la descripción final con las secciones que se llenaron. */
+function composeDescription(parts: {
+  description: string;
+  requirements: string;
+  skills: string;
+  benefits: string;
+}) {
+  const sections = [
+    parts.description.trim(),
+    parts.requirements.trim() && `Requisitos:\n${parts.requirements.trim()}`,
+    parts.skills.trim() && `Habilidades deseadas:\n${parts.skills.trim()}`,
+    parts.benefits.trim() && `Beneficios:\n${parts.benefits.trim()}`,
+  ];
+  return sections.filter(Boolean).join("\n\n");
+}
+
+function NuevaVacante() {
   const router = useRouter();
+  const { me } = useCompany();
 
   const [title, setTitle] = useState("");
   const [type, setType] = useState("internship");
   const [modality, setModality] = useState("hybrid");
   const [location, setLocation] = useState("");
   const [description, setDescription] = useState("");
-
   const [requirements, setRequirements] = useState("");
-  const [benefits, setBenefits] = useState("");
   const [skills, setSkills] = useState("");
+  const [benefits, setBenefits] = useState("");
 
-  const [isLoading, setIsLoading] = useState(false);
-  const [successMessage, setSuccessMessage] = useState("");
-  const [errorMessage, setErrorMessage] = useState("");
+  const [saving, setSaving] = useState(false);
+  const [error, setError] = useState("");
 
-  async function handleCreatePublication() {
+  const valid = title.trim().length >= 3 && description.trim().length >= 10;
+  const fullText = composeDescription({ description, requirements, skills, benefits });
+
+  async function publish() {
     try {
-      setIsLoading(true);
-      setSuccessMessage("");
-      setErrorMessage("");
-
-      const cleanDescription = `
-${description}
-
-Requisitos:
-${requirements || "No especificados."}
-
-Habilidades deseadas:
-${skills || "No especificadas."}
-
-Beneficios:
-${benefits || "No especificados."}
-      `.trim();
-
-      const createdPublication = await apiPost<PublicationResponse>(
-        "/publications",
-        {
-          type,
-          title,
-          description: cleanDescription,
-          location: location || null,
-          modality,
-          visibility: "public",
-          image_url: null,
-          media_items: [],
-        }
-      );
-
-      setSuccessMessage(
-        `Vacante publicada correctamente: ${createdPublication.title}`
-      );
-
-      setTimeout(() => {
-        router.push("/vacantes");
-      }, 1000);
-    } catch (error) {
-      setErrorMessage(
-        "No se pudo publicar la vacante. Revisa que el backend esté encendido y que hayas iniciado sesión."
-      );
-    } finally {
-      setIsLoading(false);
+      setSaving(true);
+      setError("");
+      const created = await apiPost<{ id: string }>("/publications", {
+        type,
+        title: title.trim(),
+        description: fullText,
+        location: location.trim() || null,
+        modality,
+        visibility: "public",
+        image_url: null,
+        media_items: [],
+      });
+      router.push(`/vacantes/${created.id}`);
+    } catch (e) {
+      setError(e instanceof Error ? e.message : "No se pudo publicar la vacante.");
+      setSaving(false);
     }
   }
 
-  const isFormValid =
-    title.trim().length >= 3 && description.trim().length >= 10;
-
   return (
-    <DashboardLayout>
-      <header className="mb-8 flex flex-col gap-4 md:flex-row md:items-center md:justify-between">
-        <div>
-          <p className="text-sm font-medium text-emerald-400">
-            Nueva oportunidad
+    <>
+      <Link
+        href="/vacantes"
+        className="mb-5 inline-flex items-center gap-2 text-sm text-slate-400 hover:text-white"
+      >
+        <ArrowLeft className="h-4 w-4" /> Vacantes
+      </Link>
+
+      <PageHeader
+        eyebrow="Nueva vacante"
+        title="Publicar vacante"
+        description="Se publica en Empleos de Connect Do y avisa a quienes tengan alertas de empleo parecidas."
+      />
+
+      <div className="grid gap-6 xl:grid-cols-[1fr_380px]">
+        <Card className="space-y-5">
+          <Input
+            label="Título del puesto"
+            hint={`${title.length}/120`}
+            maxLength={120}
+            placeholder="Ej.: Pasantía en desarrollo frontend"
+            value={title}
+            onChange={(e) => setTitle(e.target.value)}
+          />
+          <div className="grid gap-4 md:grid-cols-3">
+            <Select label="Tipo" value={type} onChange={(e) => setType(e.target.value)}>
+              {Object.entries(OFFER_TYPES).map(([value, label]) => (
+                <option key={value} value={value}>
+                  {label}
+                </option>
+              ))}
+            </Select>
+            <Select
+              label="Modalidad"
+              value={modality}
+              onChange={(e) => setModality(e.target.value)}
+            >
+              {Object.entries(MODALITIES).map(([value, label]) => (
+                <option key={value} value={value}>
+                  {label}
+                </option>
+              ))}
+            </Select>
+            <Input
+              label="Ubicación"
+              placeholder="Ej.: San Salvador"
+              value={location}
+              onChange={(e) => setLocation(e.target.value)}
+            />
+          </div>
+          <Textarea
+            label="Descripción"
+            hint="Mínimo 10 caracteres"
+            rows={5}
+            placeholder="¿Qué hará la persona? ¿Con qué equipo trabajará?"
+            value={description}
+            onChange={(e) => setDescription(e.target.value)}
+          />
+          <Textarea
+            label="Requisitos"
+            hint="Opcional"
+            rows={3}
+            placeholder="Ej.: Estudiante de 4.º año de Ingeniería en Sistemas"
+            value={requirements}
+            onChange={(e) => setRequirements(e.target.value)}
+          />
+          <div className="grid gap-4 md:grid-cols-2">
+            <Textarea
+              label="Habilidades deseadas"
+              hint="Opcional"
+              rows={3}
+              placeholder="Ej.: React, Git, inglés intermedio"
+              value={skills}
+              onChange={(e) => setSkills(e.target.value)}
+            />
+            <Textarea
+              label="Beneficios"
+              hint="Opcional"
+              rows={3}
+              placeholder="Ej.: Horario flexible, apoyo para tesis"
+              value={benefits}
+              onChange={(e) => setBenefits(e.target.value)}
+            />
+          </div>
+
+          {error && <ErrorBox message={error} />}
+
+          <div className="flex justify-end gap-2 border-t border-white/5 pt-5">
+            <Button variant="ghost" onClick={() => router.push("/vacantes")}>
+              Cancelar
+            </Button>
+            <Button loading={saving} disabled={!valid} onClick={publish}>
+              <Send className="h-4 w-4" /> Publicar vacante
+            </Button>
+          </div>
+        </Card>
+
+        {/* Así se verá en Connect Do */}
+        <div className="xl:sticky xl:top-6 xl:h-fit">
+          <p className="mb-2 text-xs font-semibold uppercase tracking-wider text-slate-500">
+            Vista previa en Connect Do
           </p>
-
-          <h1 className="mt-2 text-3xl font-bold">Publicar vacante</h1>
-
-          <p className="mt-2 max-w-2xl text-slate-400">
-            Crea una oportunidad para que estudiantes y jóvenes profesionales
-            puedan verla desde Connect Do y aplicar directamente.
-          </p>
+          <Card className="bg-white/[0.05]">
+            <div className="flex items-center gap-3">
+              <Avatar name={me.first_name} size={40} />
+              <div>
+                <p className="text-sm font-semibold">{me.first_name}</p>
+                <p className="text-xs text-slate-500">ahora</p>
+              </div>
+            </div>
+            <div className="mt-4 flex flex-wrap gap-2">
+              <Pill tone="emerald">{OFFER_TYPES[type]}</Pill>
+              <Pill>
+                <Monitor className="h-3 w-3" /> {MODALITIES[modality]}
+              </Pill>
+              {location.trim() && (
+                <Pill>
+                  <MapPin className="h-3 w-3" /> {location.trim()}
+                </Pill>
+              )}
+            </div>
+            <p className="mt-3 text-lg font-semibold">
+              {title.trim() || "Título de la vacante"}
+            </p>
+            <p className="mt-2 line-clamp-[12] whitespace-pre-line text-sm leading-6 text-slate-300">
+              {fullText || "La descripción aparecerá aquí."}
+            </p>
+          </Card>
         </div>
-
-        <Link
-          href="/vacantes"
-          className="rounded-xl border border-white/10 px-5 py-3 text-center text-sm font-bold text-slate-300 transition hover:bg-white/10"
-        >
-          Volver a vacantes
-        </Link>
-      </header>
-
-      <section className="grid gap-6 xl:grid-cols-[1.2fr_0.8fr]">
-        <div className="rounded-3xl border border-white/10 bg-white/[0.03] p-6">
-          <div className="grid gap-5">
-            <div>
-              <label className="text-sm font-bold text-slate-300">
-                Título de la vacante
-              </label>
-
-              <input
-                type="text"
-                value={title}
-                onChange={(event) => setTitle(event.target.value)}
-                placeholder="Ej. Pasantía de Diseño UX/UI"
-                className="mt-2 w-full rounded-xl border border-white/10 bg-slate-900 px-4 py-3 text-sm outline-none transition placeholder:text-slate-600 focus:border-emerald-500"
-              />
-            </div>
-
-            <div className="grid gap-5 md:grid-cols-3">
-              <div>
-                <label className="text-sm font-bold text-slate-300">
-                  Tipo
-                </label>
-
-                <select
-                  value={type}
-                  onChange={(event) => setType(event.target.value)}
-                  className="mt-2 w-full rounded-xl border border-white/10 bg-slate-900 px-4 py-3 text-sm outline-none transition focus:border-emerald-500"
-                >
-                  {opportunityTypes.map((item) => (
-                    <option key={item.value} value={item.value}>
-                      {item.label}
-                    </option>
-                  ))}
-                </select>
-              </div>
-
-              <div>
-                <label className="text-sm font-bold text-slate-300">
-                  Modalidad
-                </label>
-
-                <select
-                  value={modality}
-                  onChange={(event) => setModality(event.target.value)}
-                  className="mt-2 w-full rounded-xl border border-white/10 bg-slate-900 px-4 py-3 text-sm outline-none transition focus:border-emerald-500"
-                >
-                  {modalities.map((item) => (
-                    <option key={item.value} value={item.value}>
-                      {item.label}
-                    </option>
-                  ))}
-                </select>
-              </div>
-
-              <div>
-                <label className="text-sm font-bold text-slate-300">
-                  Ubicación
-                </label>
-
-                <input
-                  type="text"
-                  value={location}
-                  onChange={(event) => setLocation(event.target.value)}
-                  placeholder="San Salvador"
-                  className="mt-2 w-full rounded-xl border border-white/10 bg-slate-900 px-4 py-3 text-sm outline-none transition placeholder:text-slate-600 focus:border-emerald-500"
-                />
-              </div>
-            </div>
-
-            <div>
-              <label className="text-sm font-bold text-slate-300">
-                Descripción general
-              </label>
-
-              <textarea
-                value={description}
-                onChange={(event) => setDescription(event.target.value)}
-                placeholder="Describe la oportunidad, el área de trabajo, responsabilidades y perfil esperado."
-                rows={6}
-                className="mt-2 w-full resize-none rounded-xl border border-white/10 bg-slate-900 px-4 py-3 text-sm leading-6 outline-none transition placeholder:text-slate-600 focus:border-emerald-500"
-              />
-            </div>
-
-            <div>
-              <label className="text-sm font-bold text-slate-300">
-                Requisitos
-              </label>
-
-              <textarea
-                value={requirements}
-                onChange={(event) => setRequirements(event.target.value)}
-                placeholder="Ej. Estudiante de últimos ciclos, manejo básico de Figma, buena comunicación."
-                rows={4}
-                className="mt-2 w-full resize-none rounded-xl border border-white/10 bg-slate-900 px-4 py-3 text-sm leading-6 outline-none transition placeholder:text-slate-600 focus:border-emerald-500"
-              />
-            </div>
-
-            <div>
-              <label className="text-sm font-bold text-slate-300">
-                Habilidades deseadas
-              </label>
-
-              <textarea
-                value={skills}
-                onChange={(event) => setSkills(event.target.value)}
-                placeholder="Ej. UX Research, UI Design, comunicación, trabajo en equipo."
-                rows={3}
-                className="mt-2 w-full resize-none rounded-xl border border-white/10 bg-slate-900 px-4 py-3 text-sm leading-6 outline-none transition placeholder:text-slate-600 focus:border-emerald-500"
-              />
-            </div>
-
-            <div>
-              <label className="text-sm font-bold text-slate-300">
-                Beneficios
-              </label>
-
-              <textarea
-                value={benefits}
-                onChange={(event) => setBenefits(event.target.value)}
-                placeholder="Ej. Horario flexible, modalidad híbrida, carta de recomendación, aprendizaje con equipo senior."
-                rows={3}
-                className="mt-2 w-full resize-none rounded-xl border border-white/10 bg-slate-900 px-4 py-3 text-sm leading-6 outline-none transition placeholder:text-slate-600 focus:border-emerald-500"
-              />
-            </div>
-
-            {successMessage && (
-              <div className="rounded-2xl border border-emerald-500/20 bg-emerald-500/10 p-4">
-                <p className="text-sm font-bold text-emerald-300">
-                  {successMessage}
-                </p>
-              </div>
-            )}
-
-            {errorMessage && (
-              <div className="rounded-2xl border border-red-500/20 bg-red-500/10 p-4">
-                <p className="text-sm font-bold text-red-300">
-                  {errorMessage}
-                </p>
-              </div>
-            )}
-
-            <div className="flex flex-col gap-3 md:flex-row">
-              <button
-                type="button"
-                onClick={handleCreatePublication}
-                disabled={!isFormValid || isLoading}
-                className="rounded-xl bg-emerald-500 px-5 py-3 text-sm font-black text-white transition hover:bg-emerald-400 disabled:cursor-not-allowed disabled:opacity-50"
-              >
-                {isLoading ? "Publicando..." : "Publicar vacante"}
-              </button>
-
-              <Link
-                href="/vacantes"
-                className="rounded-xl border border-white/10 px-5 py-3 text-center text-sm font-bold text-slate-300 transition hover:bg-white/10"
-              >
-                Cancelar
-              </Link>
-            </div>
-          </div>
-        </div>
-
-        <aside className="rounded-3xl border border-white/10 bg-slate-900/60 p-6">
-          <p className="text-sm font-bold text-emerald-400">Vista previa</p>
-
-          <div className="mt-5 rounded-2xl border border-white/10 bg-white/[0.03] p-5">
-            <div className="flex flex-wrap gap-2">
-              <span className="rounded-full bg-emerald-500/15 px-3 py-1 text-xs font-bold text-emerald-300">
-                {opportunityTypes.find((item) => item.value === type)?.label}
-              </span>
-
-              <span className="rounded-full bg-blue-500/15 px-3 py-1 text-xs font-bold text-blue-300">
-                {modalities.find((item) => item.value === modality)?.label}
-              </span>
-            </div>
-
-            <h2 className="mt-4 text-xl font-black">
-              {title || "Título de la oportunidad"}
-            </h2>
-
-            <p className="mt-2 text-sm text-slate-400">
-              {location || "Ubicación no especificada"}
-            </p>
-
-            <p className="mt-4 whitespace-pre-line text-sm leading-6 text-slate-300">
-              {description ||
-                "Aquí aparecerá la descripción general de la vacante."}
-            </p>
-
-            <div className="mt-5 border-t border-white/10 pt-5">
-              <p className="text-sm font-bold text-white">Requisitos</p>
-              <p className="mt-2 whitespace-pre-line text-sm leading-6 text-slate-400">
-                {requirements || "No especificados."}
-              </p>
-            </div>
-
-            <div className="mt-5 border-t border-white/10 pt-5">
-              <p className="text-sm font-bold text-white">
-                Habilidades deseadas
-              </p>
-              <p className="mt-2 whitespace-pre-line text-sm leading-6 text-slate-400">
-                {skills || "No especificadas."}
-              </p>
-            </div>
-
-            <div className="mt-5 border-t border-white/10 pt-5">
-              <p className="text-sm font-bold text-white">Beneficios</p>
-              <p className="mt-2 whitespace-pre-line text-sm leading-6 text-slate-400">
-                {benefits || "No especificados."}
-              </p>
-            </div>
-          </div>
-
-          <div className="mt-5 rounded-2xl border border-emerald-500/20 bg-emerald-500/10 p-4">
-            <p className="text-sm font-bold text-emerald-300">
-              Esta publicación será visible en Connect Do.
-            </p>
-
-            <p className="mt-2 text-sm leading-6 text-slate-300">
-              Cuando un estudiante aplique, su perfil llegará a la sección de
-              postulaciones del panel.
-            </p>
-          </div>
-        </aside>
-      </section>
-    </DashboardLayout>
+      </div>
+    </>
   );
 }
