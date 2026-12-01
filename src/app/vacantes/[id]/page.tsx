@@ -4,6 +4,7 @@ import { useParams } from "next/navigation";
 import { useMemo, useState } from "react";
 
 import { ApplicantList } from "@/components/applicants";
+import { ImageGrid } from "@/components/ImagePicker";
 import { DashboardLayout } from "@/components/layout/DashboardLayout";
 import {
   BackLink,
@@ -27,6 +28,7 @@ import {
 } from "@/lib/format";
 import type { Application, ApplicationStatus, Publication } from "@/lib/types";
 import { useResource } from "@/lib/useResource";
+import { cloudinaryThumb } from "@/lib/upload";
 
 export default function VacanteDetailPage() {
   return (
@@ -81,6 +83,13 @@ function VacanteDetail() {
       </div>
     );
   }
+
+  const images = [
+    ...(offer.media_items ?? [])
+      .filter((m) => m.type === "image" && m.url)
+      .map((m) => m.url as string),
+    ...(offer.image_url ? [offer.image_url] : []),
+  ];
 
   const meta = [
     OFFER_TYPES[offer.type] ?? offer.type,
@@ -169,6 +178,11 @@ function VacanteDetail() {
 
         <Card className="h-fit p-5">
           <h2 className="mb-3 text-[0.8125rem] font-medium text-muted">Descripción</h2>
+          {images.length > 0 && (
+            <div className="mb-4">
+              <ImageGrid urls={images.map((url) => cloudinaryThumb(url, 700))} />
+            </div>
+          )}
           <p className="whitespace-pre-line text-[0.875rem] leading-6 text-ink">
             {offer.description}
           </p>

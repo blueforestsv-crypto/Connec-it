@@ -85,6 +85,8 @@ export type Publication = {
   visibility: string;
   is_active: boolean;
   is_closed?: boolean;
+  image_url?: string | null;
+  media_items?: { type: string; url?: string | null; thumbnail_url?: string | null }[];
   created_at: string;
 };
 
@@ -144,4 +146,5 @@ export type MyProfile = {
   company_website: string | null;
   company_location: string | null;
   profile_image_base64: string | null;
+  avatar_url?: string | null;
 };

@@ -1,8 +1,8 @@
 "use client";
 
-import { useState } from "react";
+import { useRef, useState } from "react";
 import type { ReactNode } from "react";
-import { BadgeCheck } from "lucide-react";
+import { BadgeCheck, ImageUp } from "lucide-react";
 
 import { DashboardLayout, useCompany } from "@/components/layout/DashboardLayout";
 import {
@@ -19,6 +19,7 @@ import {
 } from "@/components/ui";
 import { apiGet, apiPatch, apiPost, apiPut } from "@/lib/api";
 import { COMPANY_SIZES } from "@/lib/format";
+import { uploadImage } from "@/lib/upload";
 import type { MyProfile } from "@/lib/types";
 import { useResource } from "@/lib/useResource";
 
@@ -83,6 +84,24 @@ function EmpresaForm({
   const [requesting, setRequesting] = useState(false);
   const [error, setError] = useState("");
   const [saved, setSaved] = useState(false);
+  const [photo, setPhoto] = useState(profile.profile_image_base64 ?? profile.avatar_url ?? null);
+  const [uploading, setUploading] = useState<number | null>(null);
+  const fileInput = useRef<HTMLInputElement>(null);
+
+  async function changeLogo(file: File) {
+    try {
+      setError("");
+      setUploading(0);
+      const uploaded = await uploadImage(file, "avatar", setUploading);
+      // El servidor la guarda como foto de perfil (la ven la app y el chat).
+      await apiPatch("/profiles/me", { avatar_url: uploaded.url });
+      setPhoto(uploaded.url);
+    } catch (e) {
+      setError(e instanceof Error ? e.message : "No se pudo cambiar el logo.");
+    } finally {
+      setUploading(null);
+    }
+  }
 
   const set = (key: keyof typeof form) => (value: string) => {
     setSaved(false);
@@ -157,11 +176,41 @@ function EmpresaForm({
       <div className="grid gap-6 xl:grid-cols-[1fr_18.75rem] [&>*]:min-w-0">
         <Card className="divide-y divide-line">
           <Row title="Identidad" hint="El nombre aparece en el feed, el chat y tus vacantes.">
-            <div className="flex items-center gap-3">
-              <Avatar name={form.company_name || me.first_name} size={44} />
-              <p className="text-[0.8125rem] leading-5 text-muted">
-                El logo es la foto de perfil de la cuenta; se cambia desde la app Connect Do.
-              </p>
+            <div className="flex flex-wrap items-center gap-4">
+              <div className="relative">
+                <Avatar name={form.company_name || me.first_name} photo={photo} size={72} />
+                {uploading !== null && (
+                  <div className="absolute inset-0 flex items-center justify-center rounded-full bg-night/60 font-mono text-[0.75rem] text-white">
+                    {Math.round(uploading * 100)}%
+                  </div>
+                )}
+              </div>
+              <div className="min-w-0 flex-1">
+                <Button
+                  size="sm"
+                  variant="secondary"
+                  disabled={uploading !== null}
+                  onClick={() => fileInput.current?.click()}
+                >
+                  <ImageUp className="h-3.5 w-3.5" />
+                  {uploading !== null ? "Subiendo…" : photo ? "Cambiar logo" : "Subir logo"}
+                </Button>
+                <p className="mt-1.5 text-[0.75rem] leading-5 text-subtle">
+                  JPG, PNG o WebP. Es la foto de perfil de la cuenta: se ve en la app, el chat
+                  y tus vacantes.
+                </p>
+              </div>
+              <input
+                ref={fileInput}
+                type="file"
+                accept="image/png,image/jpeg,image/webp"
+                className="hidden"
+                onChange={(e) => {
+                  const file = e.target.files?.[0];
+                  e.target.value = "";
+                  if (file) changeLogo(file);
+                }}
+              />
             </div>
             <Input
               label="Nombre de la empresa"

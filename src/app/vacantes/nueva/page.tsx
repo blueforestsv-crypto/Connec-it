@@ -4,6 +4,7 @@ import { useRouter } from "next/navigation";
 import { useState } from "react";
 import type { ReactNode } from "react";
 
+import { ImageGrid, ImagePicker, useImageUploads } from "@/components/ImagePicker";
 import { DashboardLayout, useCompany } from "@/components/layout/DashboardLayout";
 import {
   Avatar,
@@ -19,6 +20,8 @@ import {
 } from "@/components/ui";
 import { apiPost } from "@/lib/api";
 import { MODALITIES, OFFER_TYPES } from "@/lib/format";
+
+const MAX_IMAGES = 6; // límite del servidor por publicación
 
 export default function NuevaVacantePage() {
   return (
@@ -79,8 +82,13 @@ function NuevaVacante() {
 
   const [saving, setSaving] = useState(false);
   const [error, setError] = useState("");
+  const uploads = useImageUploads(MAX_IMAGES);
 
-  const valid = title.trim().length >= 3 && description.trim().length >= 10;
+  const valid =
+    title.trim().length >= 3 &&
+    description.trim().length >= 10 &&
+    !uploads.uploading &&
+    !uploads.failed;
   const fullText = composeDescription({ description, requirements, skills, benefits });
 
   async function publish() {
@@ -95,7 +103,7 @@ function NuevaVacante() {
         modality,
         visibility: "public",
         image_url: null,
-        media_items: [],
+        media_items: uploads.mediaItems(),
       });
       router.push(`/vacantes/${created.id}`);
     } catch (e) {
@@ -163,6 +171,13 @@ function NuevaVacante() {
             />
           </Section>
 
+          <Section
+            title="Imágenes"
+            hint={`Opcionales, hasta ${MAX_IMAGES}: la oficina, el equipo o un afiche de la vacante.`}
+          >
+            <ImagePicker uploads={uploads} max={MAX_IMAGES} />
+          </Section>
+
           <Section title="Detalles" hint="Opcionales; ayudan a recibir mejores postulaciones.">
             <Textarea
               label="Requisitos"
@@ -193,7 +208,7 @@ function NuevaVacante() {
               Cancelar
             </Button>
             <Button loading={saving} disabled={!valid} onClick={publish}>
-              Publicar vacante
+              {uploads.uploading ? "Subiendo imágenes…" : "Publicar vacante"}
             </Button>
           </div>
         </Card>
@@ -217,6 +232,11 @@ function NuevaVacante() {
             <p className="mt-3 text-[1rem] font-semibold leading-snug">
               {title.trim() || <span className="text-subtle">Título de la vacante</span>}
             </p>
+            {uploads.images.length > 0 && (
+              <div className="mt-3">
+                <ImageGrid urls={uploads.images.map((p) => p.preview)} />
+              </div>
+            )}
             <p className="mt-1.5 line-clamp-[10] whitespace-pre-line text-[0.875rem] leading-6 text-muted">
               {fullText || "La descripción aparecerá aquí."}
             </p>
