@@ -210,6 +210,22 @@ function Candidato() {
         </Card>
 
         <div className="space-y-6">
+          {(profile.badges ?? []).length > 0 && (
+            <Card className="p-5">
+              <h2 className="mb-3 text-[0.8125rem] font-medium text-muted">Retos ganados</h2>
+              <ul className="space-y-2.5">
+                {profile.badges!.map((badge) => (
+                  <li key={`${badge.title}${badge.date}`} className="flex gap-2.5 text-[0.875rem]">
+                    <span>🏆</span>
+                    <span>
+                      {badge.title}
+                      <span className="block text-[0.75rem] text-subtle">{badge.company}</span>
+                    </span>
+                  </li>
+                ))}
+              </ul>
+            </Card>
+          )}
           <Card className="p-5">
             <h2 className="mb-3 text-[0.8125rem] font-medium text-muted">Estudios</h2>
             <dl className="space-y-2 text-[0.875rem]">

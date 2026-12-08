@@ -19,20 +19,12 @@ import {
   Textarea,
 } from "@/components/ui";
 import { apiPost } from "@/lib/api";
+import { parseSkills } from "@/lib/challenges";
 import { MODALITIES, OFFER_TYPES } from "@/lib/format";
 
 const MAX_IMAGES = 6; // límite del servidor por publicación
 const MAX_SKILLS = 6; // también del servidor
 
-/** "React, Git" -> ["React", "Git"], sin repetidas. */
-function parseSkills(text: string) {
-  const seen = new Map<string, string>();
-  for (const part of text.split(/[,\n]/)) {
-    const skill = part.trim().slice(0, 50);
-    if (skill && !seen.has(skill.toLowerCase())) seen.set(skill.toLowerCase(), skill);
-  }
-  return [...seen.values()];
-}
 
 export default function NuevaVacantePage() {
   return (

@@ -95,6 +95,21 @@ function Dashboard() {
         </div>
       )}
 
+      {(totals.challenges_to_judge ?? 0) > 0 && (
+        <div className="mb-5">
+          <Notice tone="go">
+            🏆{" "}
+            {totals.challenges_to_judge === 1
+              ? "Un reto terminó y espera"
+              : `${totals.challenges_to_judge} retos terminaron y esperan`}{" "}
+            ganadores.{" "}
+            <Link href="/retos" className="font-medium underline">
+              Elegir ahora
+            </Link>
+          </Notice>
+        </div>
+      )}
+
       {!data.company_verified && (
         <p className="mb-5 text-[0.8125rem] text-muted">
           Tu empresa aún no está verificada.{" "}

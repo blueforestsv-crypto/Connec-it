@@ -40,6 +40,7 @@ export type CompanyDashboard = {
     new_last_7_days: number;
     profile_views_7_days: number;
     overdue?: number;
+    challenges_to_judge?: number;
     by_status: Record<ApplicationStatus, number>;
   };
   offers: OfferSummary[];
@@ -93,6 +94,10 @@ export type Publication = {
   is_closed?: boolean;
   skills?: string[];
   response_days?: number | null;
+  // Retos.
+  deadline_at?: string | null;
+  prize?: string | null;
+  participants_count?: number;
   image_url?: string | null;
   media_items?: { type: string; url?: string | null; thumbnail_url?: string | null }[];
   created_at: string;
@@ -142,6 +147,8 @@ export type PublicProfile = {
   limited?: boolean;
   entries: ProfileEntry[];
   skill_details: { name: string; count: number }[];
+  // Retos que ganó.
+  badges?: { challenge_id: string | null; title: string; company: string; date: string }[];
   contact_status: string;
   accepts_messages: boolean;
 };

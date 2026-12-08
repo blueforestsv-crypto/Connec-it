@@ -88,3 +88,19 @@ body {
 .tabular {
   font-variant-numeric: tabular-nums;
 }
+
+/* Ganadores de un reto: la carta se voltea. */
+@keyframes reveal {
+  from {
+    opacity: 0;
+    transform: perspective(60rem) rotateY(90deg);
+  }
+}
+.reveal {
+  animation: reveal 600ms cubic-bezier(0.2, 0.8, 0.3, 1.1) both;
+}
+@media (prefers-reduced-motion: reduce) {
+  .reveal {
+    animation: none;
+  }
+}
