@@ -6,6 +6,7 @@ import { usePathname } from "next/navigation";
 import {
   BadgeCheck,
   Briefcase,
+  CalendarDays,
   Building2,
   Columns3,
   FileText,
@@ -36,6 +37,7 @@ const SECTIONS = [
       { label: "Descubrir", href: "/descubrir", icon: Sparkles },
       { label: "Vacantes", href: "/vacantes", icon: Briefcase },
       { label: "Postulaciones", href: "/postulaciones", icon: FileText },
+      { label: "Entrevistas", href: "/entrevistas", icon: CalendarDays },
       { label: "Retos", href: "/retos", icon: Trophy },
       { label: "Pipeline", href: "/pipeline", icon: Columns3 },
       { label: "Buscar talento", href: "/candidatos", icon: Search },

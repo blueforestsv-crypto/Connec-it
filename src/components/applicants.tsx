@@ -2,8 +2,9 @@
 
 import Link from "next/link";
 import { Fragment, useState } from "react";
-import { FileText, MessageSquare, X } from "lucide-react";
+import { CalendarPlus, FileText, MessageSquare, X } from "lucide-react";
 
+import { InterviewDialog } from "@/components/InterviewDialog";
 import { Avatar, Button, Pill, Table, Td, Textarea, Th, cx } from "@/components/ui";
 import { apiPatch, apiPost, apiUrl } from "@/lib/api";
 import {
@@ -14,6 +15,7 @@ import {
   shortDate,
   timeAgo,
 } from "@/lib/format";
+import { slotLabel } from "@/lib/interviews";
 import type { Application, ApplicationStatus } from "@/lib/types";
 
 /** Abre el CV de una persona (enlace temporal que da el servidor). */
@@ -66,7 +68,12 @@ export async function updateStatus(
   status: ApplicationStatus
 ): Promise<Application> {
   const saved = await apiPatch<Application>(`/applications/${application.id}`, { status });
-  return { ...application, status, responded_at: saved.responded_at };
+  return {
+    ...application,
+    status,
+    responded_at: saved.responded_at,
+    interview: saved.interview,
+  };
 }
 
 /** Compatibilidad y plazo para responder. */
@@ -74,9 +81,21 @@ function ApplicationMarks({ application }: { application: Application }) {
   const { match_percent: match, respond_by: deadline, responded_at: answered } = application;
   // La hora se fija al montar: el plazo se mide en días.
   const [now] = useState(() => Date.now());
-  if (match == null && !deadline) return null;
+  const interview = application.interview;
+  const interviewLabel =
+    interview?.status === "confirmed" && interview.starts_at
+      ? `Entrevista: ${slotLabel(interview.starts_at)}`
+      : interview?.status === "proposed"
+        ? "Entrevista por confirmar"
+        : interview?.status === "declined"
+          ? "No puede en ese horario"
+          : null;
+  if (match == null && !deadline && !interviewLabel) return null;
   return (
     <div className="mt-1 flex flex-wrap gap-1.5">
+      {interviewLabel && (
+        <Pill tone={interview?.status === "confirmed" ? "go" : "warn"}>{interviewLabel}</Pill>
+      )}
       {match != null && <Pill tone={match >= 70 ? "go" : "brand"}>{match}% compatible</Pill>}
       {deadline &&
         (answered ? (
@@ -107,6 +126,7 @@ export function ApplicantList({
   showOffer?: boolean;
 }) {
   const [contacting, setContacting] = useState<Application | null>(null);
+  const [scheduling, setScheduling] = useState<Application | null>(null);
   const [expanded, setExpanded] = useState<string | null>(null);
   const [busy, setBusy] = useState<string | null>(null);
   const [error, setError] = useState("");
@@ -171,7 +191,16 @@ export function ApplicantList({
                   onChange={(status) => changeStatus(application, status)}
                   disabled={busy === application.id}
                 />
-                <div className="ml-auto flex gap-1.5">
+                <div className="ml-auto flex flex-wrap justify-end gap-1.5">
+                  {application.status !== "rejected" && (
+                    <Button
+                      size="sm"
+                      variant="secondary"
+                      onClick={() => setScheduling(application)}
+                    >
+                      <CalendarPlus className="h-3.5 w-3.5" /> Entrevista
+                    </Button>
+                  )}
                   {application.cv_url && (
                     <Button
                       size="sm"
@@ -273,6 +302,15 @@ export function ApplicantList({
                   </Td>
                   <Td>
                     <div className="flex justify-end gap-1.5">
+                      {application.status !== "rejected" && (
+                        <Button
+                          size="sm"
+                          variant="secondary"
+                          onClick={() => setScheduling(application)}
+                        >
+                          <CalendarPlus className="h-3.5 w-3.5" /> Entrevista
+                        </Button>
+                      )}
                       {application.cv_url && (
                         <Button
                           size="sm"
@@ -309,6 +347,16 @@ export function ApplicantList({
         </tbody>
       </Table>
       </div>
+      {scheduling && (
+        <InterviewDialog
+          application={scheduling}
+          onClose={() => setScheduling(null)}
+          onSaved={(updated) => {
+            onChange(updated);
+            setScheduling(null);
+          }}
+        />
+      )}
       {contacting && (
         <ContactDialog
           application={contacting}
@@ -390,7 +438,7 @@ function ContactDialog({
             rows={6}
           />
           <p className="mt-2 text-[0.75rem] text-subtle">
-            Consejo: incluye fecha, hora y modalidad si es para una entrevista.
+            Para una entrevista usa el botón Entrevista: así elige su horario.
           </p>
           {error && <p className="mt-2 text-[0.8125rem] text-danger">{error}</p>}
         </div>

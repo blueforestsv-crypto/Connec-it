@@ -55,6 +55,18 @@ export type CompanyDashboard = {
   }[];
 };
 
+export type Interview = {
+  status: "proposed" | "confirmed" | "declined" | "cancelled";
+  slots: string[];
+  starts_at: string | null;
+  duration_minutes: number;
+  mode: "video" | "in_person" | "phone";
+  place: string | null;
+  note: string | null;
+  // Lo que respondió el estudiante al no poder.
+  reply: string | null;
+};
+
 export type Application = {
   id: string;
   publication_id: string;
@@ -71,6 +83,7 @@ export type Application = {
   responded_at?: string | null;
   // Compatibilidad con lo que pide la vacante (0 a 100).
   match_percent?: number | null;
+  interview?: Interview | null;
   publication?: { id: string; title: string; type?: string } | null;
   student?: {
     id: string;

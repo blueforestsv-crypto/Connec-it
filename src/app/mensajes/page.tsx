@@ -5,7 +5,6 @@ import { useEffect, useMemo, useRef, useState } from "react";
 
 import { DashboardLayout } from "@/components/layout/DashboardLayout";
 import { StatusBadge, Button, PageHeader } from "@/components/ui";
-import { updateStatus } from "@/components/applicants";
 import type { Application } from "@/lib/types";
 import { useResource } from "@/lib/useResource";
 import { apiGet, apiPatch, apiPost } from "@/lib/api";
@@ -113,7 +112,7 @@ export default function MensajesPage() {
   const [mobileChat, setMobileChat] = useState(false);
 
   // Postulaciones recibidas: etapa real de cada contacto en el proceso.
-  const { data: received, setData: setReceived } = useResource(() =>
+  const { data: received } = useResource(() =>
     apiGet<Application[]>("/applications/received")
   );
   const [successMessage, setSuccessMessage] = useState("");
@@ -636,29 +635,14 @@ export default function MensajesPage() {
                     const application = (received ?? []).find(
                       (a) => a.student_id === selectedContact?.id
                     );
-                    if (!application || application.status === "interview") return null;
+                    if (!application || application.status === "rejected") return null;
                     return (
-                      <button
-                        type="button"
-                        onClick={async () => {
-                          try {
-                            const updated = await updateStatus(application, "interview");
-                            setReceived(
-                              (list) =>
-                                list?.map((a) => (a.id === updated.id ? updated : a)) ?? null
-                            );
-                          } catch (error) {
-                            setErrorMessage(
-                              error instanceof Error
-                                ? error.message
-                                : "No se pudo mover a entrevista."
-                            );
-                          }
-                        }}
-                        className="w-full rounded-md bg-surface border border-line-strong px-4 py-3 text-sm font-semibold text-ink transition hover:bg-sunken"
+                      <Link
+                        href={`/candidatos/${application.student_id}`}
+                        className="block w-full rounded-md bg-surface border border-line-strong px-4 py-3 text-center text-sm font-semibold text-ink transition hover:bg-sunken"
                       >
-                        Mover a entrevista
-                      </button>
+                        Proponer entrevista
+                      </Link>
                     );
                   })()}
                 </div>
@@ -678,12 +662,12 @@ export default function MensajesPage() {
                 type="button"
                 onClick={() =>
                   setNewMessage(
-                    "¿Te parece una entrevista el (día) a las (hora)? Puede ser en nuestras oficinas o por videollamada; dinos qué prefieres."
+                    "¿Qué días y horas te quedan mejor para una entrevista? Puede ser en nuestras oficinas o por videollamada; dinos qué prefieres."
                   )
                 }
                 className="w-full rounded-md bg-brand px-4 py-3 text-sm font-semibold text-white transition hover:bg-brand-hover"
               >
-                Programar entrevista
+                Preguntar disponibilidad
               </button>
 
               <button
