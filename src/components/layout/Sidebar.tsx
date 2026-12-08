@@ -14,6 +14,7 @@ import {
   Megaphone,
   MessageSquare,
   Search,
+  Sparkles,
   Trophy,
   X,
 } from "lucide-react";
@@ -32,6 +33,7 @@ const SECTIONS = [
   {
     title: "contratación",
     items: [
+      { label: "Descubrir", href: "/descubrir", icon: Sparkles },
       { label: "Vacantes", href: "/vacantes", icon: Briefcase },
       { label: "Postulaciones", href: "/postulaciones", icon: FileText },
       { label: "Retos", href: "/retos", icon: Trophy },

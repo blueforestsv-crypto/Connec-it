@@ -1,7 +1,7 @@
 "use client";
 
 import Link from "next/link";
-import { Plus } from "lucide-react";
+import { Plus, Sparkles } from "lucide-react";
 
 import { DashboardLayout } from "@/components/layout/DashboardLayout";
 import {
@@ -75,9 +75,14 @@ function Dashboard() {
             : "No hay postulaciones pendientes de revisar."
         }`}
         actions={
+          <>
+          <ButtonLink href="/descubrir" variant="secondary">
+            <Sparkles className="h-4 w-4" /> Cartas de hoy
+          </ButtonLink>
           <ButtonLink href="/vacantes/nueva">
             <Plus className="h-4 w-4" /> Nueva vacante
           </ButtonLink>
+          </>
         }
       />
 

@@ -6,10 +6,10 @@ export const MAX_WINNERS = 3;
 /** Montón en que la empresa pone cada trabajo (privado). */
 export type Pile = "finalist" | "maybe" | "no";
 
-export const PILES: { value: Pile; label: string; plural: string; key: string }[] = [
-  { value: "no", label: "Descartar", plural: "Descartados", key: "←" },
-  { value: "maybe", label: "Tal vez", plural: "Tal vez", key: "↑" },
-  { value: "finalist", label: "Finalista", plural: "Finalistas", key: "→" },
+export const PILES: { value: Pile; label: string; plural: string }[] = [
+  { value: "no", label: "Descartar", plural: "Descartados" },
+  { value: "maybe", label: "Tal vez", plural: "Tal vez" },
+  { value: "finalist", label: "Finalista", plural: "Finalistas" },
 ];
 
 export type Work = {
