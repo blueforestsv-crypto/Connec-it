@@ -22,6 +22,17 @@ import { apiPost } from "@/lib/api";
 import { MODALITIES, OFFER_TYPES } from "@/lib/format";
 
 const MAX_IMAGES = 6; // límite del servidor por publicación
+const MAX_SKILLS = 6; // también del servidor
+
+/** "React, Git" -> ["React", "Git"], sin repetidas. */
+function parseSkills(text: string) {
+  const seen = new Map<string, string>();
+  for (const part of text.split(/[,\n]/)) {
+    const skill = part.trim().slice(0, 50);
+    if (skill && !seen.has(skill.toLowerCase())) seen.set(skill.toLowerCase(), skill);
+  }
+  return [...seen.values()];
+}
 
 export default function NuevaVacantePage() {
   return (
@@ -35,13 +46,11 @@ export default function NuevaVacantePage() {
 function composeDescription(parts: {
   description: string;
   requirements: string;
-  skills: string;
   benefits: string;
 }) {
   const sections = [
     parts.description.trim(),
     parts.requirements.trim() && `Requisitos:\n${parts.requirements.trim()}`,
-    parts.skills.trim() && `Habilidades deseadas:\n${parts.skills.trim()}`,
     parts.benefits.trim() && `Beneficios:\n${parts.benefits.trim()}`,
   ];
   return sections.filter(Boolean).join("\n\n");
@@ -79,17 +88,20 @@ function NuevaVacante() {
   const [requirements, setRequirements] = useState("");
   const [skills, setSkills] = useState("");
   const [benefits, setBenefits] = useState("");
+  const [responseDays, setResponseDays] = useState("7");
 
   const [saving, setSaving] = useState(false);
   const [error, setError] = useState("");
   const uploads = useImageUploads(MAX_IMAGES);
 
+  const skillList = parseSkills(skills);
   const valid =
+    skillList.length <= MAX_SKILLS &&
     title.trim().length >= 3 &&
     description.trim().length >= 10 &&
     !uploads.uploading &&
     !uploads.failed;
-  const fullText = composeDescription({ description, requirements, skills, benefits });
+  const fullText = composeDescription({ description, requirements, benefits });
 
   async function publish() {
     try {
@@ -104,6 +116,8 @@ function NuevaVacante() {
         visibility: "public",
         image_url: null,
         media_items: uploads.mediaItems(),
+        skills: skillList,
+        response_days: responseDays ? Number(responseDays) : null,
       });
       router.push(`/vacantes/${created.id}`);
     } catch (e) {
@@ -178,6 +192,38 @@ function NuevaVacante() {
             <ImagePicker uploads={uploads} max={MAX_IMAGES} />
           </Section>
 
+          <Section
+            title="Compatibilidad y respuesta"
+            hint="Cada estudiante verá qué tanto coincide con la vacante y cuándo le responderás."
+          >
+            <Input
+              label="Habilidades que buscas"
+              hint={`${skillList.length}/${MAX_SKILLS}`}
+              placeholder="Separadas por comas: React, Git, Inglés"
+              value={skills}
+              onChange={(e) => setSkills(e.target.value)}
+            />
+            {skillList.length > MAX_SKILLS && (
+              <p className="text-[0.8125rem] text-danger">
+                Elige las {MAX_SKILLS} más importantes.
+              </p>
+            )}
+            <Select
+              label="Plazo para responder"
+              value={responseDays}
+              onChange={(e) => setResponseDays(e.target.value)}
+            >
+              <option value="3">3 días</option>
+              <option value="7">7 días</option>
+              <option value="14">14 días</option>
+              <option value="">Sin plazo</option>
+            </Select>
+            <p className="text-[0.8125rem] leading-5 text-muted">
+              Responder es contactar, entrevistar, seleccionar o descartar. Tu página
+              muestra qué tan seguido cumples.
+            </p>
+          </Section>
+
           <Section title="Detalles" hint="Opcionales; ayudan a recibir mejores postulaciones.">
             <Textarea
               label="Requisitos"
@@ -185,13 +231,6 @@ function NuevaVacante() {
               placeholder="Estudiante de 4.º año de Ingeniería en Sistemas"
               value={requirements}
               onChange={(e) => setRequirements(e.target.value)}
-            />
-            <Textarea
-              label="Habilidades deseadas"
-              rows={3}
-              placeholder="React, Git, inglés intermedio"
-              value={skills}
-              onChange={(e) => setSkills(e.target.value)}
             />
             <Textarea
               label="Beneficios"
@@ -228,6 +267,7 @@ function NuevaVacante() {
               <Pill tone="brand">{OFFER_TYPES[type]}</Pill>
               <Pill>{MODALITIES[modality]}</Pill>
               {location.trim() && <Pill>{location.trim()}</Pill>}
+              {responseDays && <Pill>Responde en {responseDays} días</Pill>}
             </div>
             <p className="mt-3 text-[1rem] font-semibold leading-snug">
               {title.trim() || <span className="text-subtle">Título de la vacante</span>}
@@ -240,6 +280,9 @@ function NuevaVacante() {
             <p className="mt-1.5 line-clamp-[10] whitespace-pre-line text-[0.875rem] leading-6 text-muted">
               {fullText || "La descripción aparecerá aquí."}
             </p>
+            {skillList.length > 0 && (
+              <p className="mt-3 text-[0.8125rem] font-medium">Buscan: {skillList.join(", ")}</p>
+            )}
             <div className="mt-4 rounded-md bg-brand py-2 text-center text-[0.875rem] font-medium text-white">
               Postularme
             </div>

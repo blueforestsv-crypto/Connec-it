@@ -4,9 +4,16 @@ import Link from "next/link";
 import { Fragment, useState } from "react";
 import { FileText, MessageSquare, X } from "lucide-react";
 
-import { Avatar, Button, Table, Td, Textarea, Th, cx } from "@/components/ui";
+import { Avatar, Button, Pill, Table, Td, Textarea, Th, cx } from "@/components/ui";
 import { apiPatch, apiPost, apiUrl } from "@/lib/api";
-import { STATUS_LABELS, STATUS_ORDER, STATUS_STYLES, fullName, timeAgo } from "@/lib/format";
+import {
+  STATUS_LABELS,
+  STATUS_ORDER,
+  STATUS_STYLES,
+  fullName,
+  shortDate,
+  timeAgo,
+} from "@/lib/format";
 import type { Application, ApplicationStatus } from "@/lib/types";
 
 /** Abre el CV de una persona (enlace temporal que da el servidor). */
@@ -58,8 +65,29 @@ export async function updateStatus(
   application: Application,
   status: ApplicationStatus
 ): Promise<Application> {
-  await apiPatch(`/applications/${application.id}`, { status });
-  return { ...application, status };
+  const saved = await apiPatch<Application>(`/applications/${application.id}`, { status });
+  return { ...application, status, responded_at: saved.responded_at };
+}
+
+/** Compatibilidad y plazo para responder. */
+function ApplicationMarks({ application }: { application: Application }) {
+  const { match_percent: match, respond_by: deadline, responded_at: answered } = application;
+  // La hora se fija al montar: el plazo se mide en días.
+  const [now] = useState(() => Date.now());
+  if (match == null && !deadline) return null;
+  return (
+    <div className="mt-1 flex flex-wrap gap-1.5">
+      {match != null && <Pill tone={match >= 70 ? "go" : "brand"}>{match}% compatible</Pill>}
+      {deadline &&
+        (answered ? (
+          <Pill tone="go">Respondida</Pill>
+        ) : new Date(deadline).getTime() < now ? (
+          <Pill tone="warn">Plazo vencido</Pill>
+        ) : (
+          <Pill>Responde antes del {shortDate(deadline)}</Pill>
+        ))}
+    </div>
+  );
 }
 
 function studyLine(application: Application) {
@@ -131,6 +159,7 @@ export function ApplicantList({
                       {application.publication.title}
                     </Link>
                   )}
+                  <ApplicationMarks application={application} />
                 </div>
                 <span className="shrink-0 whitespace-nowrap font-mono text-[0.6875rem] text-subtle">
                   {timeAgo(application.created_at)}
@@ -218,6 +247,7 @@ export function ApplicantList({
                             </button>
                           )}
                         </p>
+                        <ApplicationMarks application={application} />
                       </div>
                     </div>
                   </Td>
@@ -323,6 +353,7 @@ function ContactDialog({
         status: ["new", "reviewed"].includes(application.status)
           ? "contacted"
           : application.status,
+        responded_at: application.responded_at ?? new Date().toISOString(),
       });
     } catch (e) {
       setError(e instanceof Error ? e.message : "No se pudo enviar el mensaje.");

@@ -8,6 +8,7 @@ import {
   ButtonLink,
   Card,
   ErrorBox,
+  Notice,
   PageHeader,
   SectionTitle,
   Skeleton,
@@ -79,6 +80,20 @@ function Dashboard() {
           </ButtonLink>
         }
       />
+
+      {(totals.overdue ?? 0) > 0 && (
+        <div className="mb-5">
+          <Notice tone="warn">
+            {totals.overdue === 1
+              ? "1 postulación pasó"
+              : `${totals.overdue} postulaciones pasaron`}{" "}
+            el plazo que prometiste.{" "}
+            <Link href="/postulaciones" className="font-medium underline">
+              Responder ahora
+            </Link>
+          </Notice>
+        </div>
+      )}
 
       {!data.company_verified && (
         <p className="mb-5 text-[0.8125rem] text-muted">

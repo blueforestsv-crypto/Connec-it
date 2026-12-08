@@ -95,6 +95,7 @@ function VacanteDetail() {
     OFFER_TYPES[offer.type] ?? offer.type,
     offer.modality && (MODALITIES[offer.modality] ?? offer.modality),
     offer.location,
+    offer.response_days && `Respuesta en ${offer.response_days} días`,
     `Publicada el ${shortDate(offer.created_at)}`,
   ].filter(Boolean);
 
@@ -186,6 +187,18 @@ function VacanteDetail() {
           <p className="whitespace-pre-line text-[0.875rem] leading-6 text-ink">
             {offer.description}
           </p>
+          {(offer.skills ?? []).length > 0 && (
+            <div className="mt-4 border-t border-line pt-4">
+              <h3 className="mb-2 text-[0.8125rem] font-medium text-muted">Habilidades</h3>
+              <div className="flex flex-wrap gap-1.5">
+                {offer.skills!.map((skill) => (
+                  <Pill key={skill} tone="brand">
+                    {skill}
+                  </Pill>
+                ))}
+              </div>
+            </div>
+          )}
         </Card>
       </div>
     </>

@@ -39,6 +39,7 @@ export type CompanyDashboard = {
     applicants: number;
     new_last_7_days: number;
     profile_views_7_days: number;
+    overdue?: number;
     by_status: Record<ApplicationStatus, number>;
   };
   offers: OfferSummary[];
@@ -64,6 +65,11 @@ export type Application = {
   cover_message: string | null;
   created_at: string;
   updated_at: string;
+  // Plazo prometido para responder y cuándo se respondió.
+  respond_by?: string | null;
+  responded_at?: string | null;
+  // Compatibilidad con lo que pide la vacante (0 a 100).
+  match_percent?: number | null;
   publication?: { id: string; title: string; type?: string } | null;
   student?: {
     id: string;
@@ -85,6 +91,8 @@ export type Publication = {
   visibility: string;
   is_active: boolean;
   is_closed?: boolean;
+  skills?: string[];
+  response_days?: number | null;
   image_url?: string | null;
   media_items?: { type: string; url?: string | null; thumbnail_url?: string | null }[];
   created_at: string;
