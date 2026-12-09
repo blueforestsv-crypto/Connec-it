@@ -13,6 +13,7 @@ import {
   Home,
   LogOut,
   Megaphone,
+  Receipt,
   MessageSquare,
   Search,
   Sparkles,
@@ -47,7 +48,8 @@ const SECTIONS = [
     title: "empresa",
     items: [
       { label: "Perfil de la empresa", href: "/empresa", icon: Building2 },
-      { label: "Campañas", href: "/campanas", icon: Megaphone, soon: true },
+      { label: "Campañas", href: "/campanas", icon: Megaphone },
+      { label: "Facturación", href: "/facturacion", icon: Receipt },
     ],
   },
 ];
@@ -132,11 +134,6 @@ export function Sidebar({
                         strokeWidth={1.75}
                       />
                       {item.label}
-                      {"soon" in item && item.soon && (
-                        <span className="ml-auto font-mono text-[0.625rem] text-white/35">
-                          pronto
-                        </span>
-                      )}
                     </Link>
                   </li>
                 );
